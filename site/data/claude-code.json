@@ -1,0 +1,497 @@
+{
+  "id": "claude-code",
+  "name": "Claude Code",
+  "vendor": "Anthropic",
+  "vendorCloud": "Anthropic's cloud",
+  "docs": "https://code.claude.com/docs/en/overview",
+  "checked": "2026-12-27",
+  "summary": "Anthropic's coding agent. It runs in a terminal, a desktop app, editor extensions, a browser and a phone app.",
+  "notes": [
+    "Where an option has no line for a field, the page it was checked against did not state one.",
+    "Claude Code in Slack is retired. Its replacement, Claude Tag, is documented on claude.com and is not covered here yet.",
+    "Projects on Team and Enterprise plans depend on an organization setting."
+  ],
+  "startingPoints": [
+    {
+      "situation": "My code is on my computer",
+      "option": "desktop-local",
+      "why": "You review each change in a diff view before keeping it, and can preview the running app beside the chat."
+    },
+    {
+      "situation": "My code is on GitHub and I want no setup",
+      "option": "web-cloud",
+      "why": "Runs in a virtual machine Anthropic manages, on a fresh clone of the repository. Works from a phone too."
+    },
+    {
+      "situation": "I already work in a terminal",
+      "option": "cli-session",
+      "why": "The docs call the CLI the most complete surface. Everything in the advanced part of the tree builds on it."
+    },
+    {
+      "situation": "My code is on a server I manage",
+      "option": "desktop-ssh",
+      "why": "The app connects and installs Claude Code on the server for you. Claude runs commands there as you, so use a machine you trust."
+    }
+  ],
+  "habits": [
+    {
+      "title": "Commit to git before each task.",
+      "text": "If the result is wrong, you can throw it away. `/rewind` also rolls back edits Claude made with its own file tools, but not files that only a shell command changed.",
+      "source": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Ask for a plan first.",
+      "text": "In Plan mode Claude reads files and runs commands to explore, then proposes a plan before it starts the work.",
+      "source": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "title": "Know which permission mode you are in.",
+      "text": "From v2.1.283, terminal and VS Code sessions start in auto mode, where a classifier reviews actions instead of you. Switch to Manual (`Shift+Tab` in the terminal) to approve edits and commands yourself until you know what Claude tends to do in your project.",
+      "source": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "title": "Write down project rules.",
+      "text": "A `CLAUDE.md` file in the repository gives every session the same standing instructions: how to build, how to test, what to avoid.",
+      "source": "https://code.claude.com/docs/en/memory"
+    }
+  ],
+  "groups": [
+    {
+      "id": "terminal",
+      "name": "Terminal CLI",
+      "note": "Runs wherever you launch it.",
+      "options": [
+        {
+          "id": "cli-session",
+          "name": "Single session",
+          "level": "start",
+          "runsOn": "local",
+          "useWhen": "Use for almost everything at first: one conversation working in your project folder.",
+          "source": "https://code.claude.com/docs/en/quickstart",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Claude Code CLI. The command is `claude`.",
+            "needs": "Install the CLI (macOS, Linux, WSL or Windows). Sign in with a Claude subscription (Pro, Max, Ultra, Team or Enterprise), a Claude Console account, or a supported cloud provider.",
+            "reach": "Shell commands it runs can by default change any file you can edit and connect to anything you can reach. The permission mode decides what it asks you about first.",
+            "carriesOver": "This is your local configuration: settings, `CLAUDE.md` and `.mcp.json` are read directly.",
+            "comesBack": "Edits land in your working folder. In Manual mode you approve each edit and command.",
+            "cost": "On a subscription, counts toward your plan's usage limits. With a Console account or a cloud provider, usage is billed per token."
+          },
+          "sources": [
+            "https://code.claude.com/docs/en/sandboxing",
+            "https://code.claude.com/docs/en/platforms",
+            "https://code.claude.com/docs/en/costs"
+          ]
+        },
+        {
+          "id": "subagents",
+          "name": "Subagents",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use when a side task would flood the main conversation with search results, logs or file contents. A helper does it in its own context and returns a summary.",
+          "source": "https://code.claude.com/docs/en/sub-agents",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Subagents.",
+            "needs": "Nothing extra: they work inside one session. Custom ones are files in `.claude/agents/` or `~/.claude/agents/`.",
+            "reach": "Its own context window, the tool access defined for it, and your permission rules.",
+            "comesBack": "A summary, returned to the conversation that started it.",
+            "cost": "Each subagent sends its own requests, which count toward the same usage limits as the main conversation."
+          },
+          "sources": ["https://code.claude.com/docs/en/agents"]
+        },
+        {
+          "id": "agent-view",
+          "name": "Agent view, background sessions",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use when you have several independent tasks to hand off, and want to see on one screen which are working, done, or waiting for you.",
+          "source": "https://code.claude.com/docs/en/agent-view",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Agent view, opened with `claude agents`. The sessions are called background sessions. Research preview.",
+            "needs": "The CLI. A git repository, if each session should get its own copy of the files.",
+            "reach": "Each one is a full Claude Code session on your machine. In a git repository, a session moves into its own git worktree under `.claude/worktrees/` before it edits files. Outside git, sessions edit the same folder.",
+            "comesBack": "Each row shows a session's state. Attach to a row to open the full conversation. Changes are in that session's worktree.",
+            "cost": "Running several sessions at once multiplies token usage."
+          },
+          "sources": ["https://code.claude.com/docs/en/agents"]
+        },
+        {
+          "id": "headless",
+          "name": "Non-interactive mode",
+          "level": "next",
+          "runsOn": "varies",
+          "useWhen": "Use when a script should call Claude: one prompt in, output out, no chat.",
+          "source": "https://code.claude.com/docs/en/headless",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "`claude -p` (or `--print`). The docs also describe it as the Agent SDK used through the CLI.",
+            "needs": "The CLI. In bare mode (`--bare`), an API key in `ANTHROPIC_API_KEY`, because bare mode doesn't use your subscription login.",
+            "reach": "The tools you pre-approve, for example with `--allowedTools`.",
+            "comesBack": "Printed output. `--output-format` gives structured output."
+          },
+          "unverified": [
+            "Whether `claude -p` runs draw on plan limits in the same way as interactive sessions."
+          ]
+        },
+        {
+          "id": "ultracode",
+          "name": "Ultracode",
+          "level": "advanced",
+          "runsOn": "local",
+          "useWhen": "Use for a session of large, hard tasks where Claude should plan a dynamic workflow for each substantive task without being asked.",
+          "source": "https://code.claude.com/docs/en/workflows",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Ultracode: a Claude Code setting, not a model effort level. Turned on with `/effort ultracode`.",
+            "needs": "Dynamic workflows available and turned on.",
+            "cost": "Each request uses more tokens and takes longer than the same request without a workflow. On a subscription those tokens draw on your usage limits."
+          },
+          "sources": ["https://code.claude.com/docs/en/model-config"]
+        },
+        {
+          "id": "workflows",
+          "name": "Dynamic workflows",
+          "level": "advanced",
+          "runsOn": "local",
+          "useWhen": "Use when a job needs more helpers than one conversation can coordinate, or should be a script you can read and rerun: a codebase-wide audit, a large migration.",
+          "source": "https://code.claude.com/docs/en/workflows",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Dynamic workflows: a script that Claude writes and a runtime executes.",
+            "needs": "Any paid plan, Anthropic API access, or Amazon Bedrock, Google Cloud's Agent Platform or Microsoft Foundry. On Pro, turn it on in `/config`.",
+            "comesBack": "The run goes on in the background and `/workflows` shows its progress. The conversation gets the final answer.",
+            "cost": "A run can use dozens to hundreds of agents, and running several at once multiplies token usage."
+          },
+          "sources": ["https://code.claude.com/docs/en/agents"]
+        },
+        {
+          "id": "agent-teams",
+          "name": "Agent teams",
+          "level": "advanced",
+          "runsOn": "local",
+          "useWhen": "Use to experiment with a lead session that splits work among teammates who message each other. The docs list known limitations.",
+          "source": "https://code.claude.com/docs/en/agent-teams",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Agent teams: a team lead and teammates. Experimental and disabled by default.",
+            "needs": "Set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in your settings or environment.",
+            "reach": "Teammates aren't isolated in worktrees, so each needs a different set of files.",
+            "cost": "Significantly more tokens than a single session. Usage scales with the number of active teammates."
+          },
+          "sources": ["https://code.claude.com/docs/en/agents"]
+        }
+      ]
+    },
+    {
+      "id": "desktop",
+      "name": "Desktop app, Code tab",
+      "note": "You pick where each session runs when you start it.",
+      "options": [
+        {
+          "id": "desktop-local",
+          "name": "Session: local",
+          "level": "start",
+          "runsOn": "local",
+          "useWhen": "Use when the code is on this computer and you want to review changes visually, without a terminal.",
+          "source": "https://code.claude.com/docs/en/desktop-quickstart",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "A session with Local selected, in the Code tab of the Claude desktop app.",
+            "needs": "The desktop app (macOS or Windows; Linux is in beta for Ubuntu and Debian) and a Pro, Max, Ultra, Team or Enterprise subscription. No separate CLI or Node.js install.",
+            "reach": "A folder on your computer, on your machine's network.",
+            "carriesOver": "Reads the same settings, `CLAUDE.md` and `.mcp.json` as the CLI.",
+            "comesBack": "A diff view to review file by file and comment on lines. In Manual mode you accept or reject each change. A Browser pane can preview the running app."
+          },
+          "sources": [
+            "https://code.claude.com/docs/en/desktop",
+            "https://code.claude.com/docs/en/platforms"
+          ]
+        },
+        {
+          "id": "desktop-cloud",
+          "name": "Session: cloud",
+          "level": "start",
+          "runsOn": "vendor-cloud",
+          "useWhen": "Use when the task can run from a GitHub repository and should continue after you close the app.",
+          "source": "https://code.claude.com/docs/en/claude-code-on-the-web",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Cloud session, started with an environment under Cloud selected.",
+            "needs": "A Pro, Max, Ultra or Team plan, or an Enterprise seat that includes Claude Code. A connected GitHub account for a GitHub repository, and the Claude GitHub App installed for private repositories.",
+            "reach": "A fresh virtual machine managed by Anthropic, with a clone of the repository. Network access is set per environment and starts at Limited: package registries and other allowlisted domains. Not your local files or tools. An organization can route sessions to its own infrastructure instead.",
+            "carriesOver": "Only what is committed to the repository: `CLAUDE.md`, `.claude/rules/`, skills, agents and commands, and under conditions hooks and `.mcp.json`. Nothing from `~/.claude` on your machine.",
+            "comesBack": "Claude pushes a branch to GitHub. You review the diff, comment on lines, and create a pull request from the same conversation.",
+            "cost": "Counts toward your plan's usage limits with the rest of your Claude usage. No separate charge for the cloud VM."
+          },
+          "sources": [
+            "https://code.claude.com/docs/en/web-quickstart",
+            "https://code.claude.com/docs/en/cloud-environments"
+          ]
+        },
+        {
+          "id": "desktop-ssh",
+          "name": "Session: SSH",
+          "level": "next",
+          "runsOn": "own-server",
+          "useWhen": "Use when the code lives on a remote machine you manage, or a task should keep running there after you close your laptop.",
+          "source": "https://code.claude.com/docs/en/desktop-ssh",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "SSH session.",
+            "needs": "A machine you can log in to with `ssh` (Linux, macOS or Windows), with SFTP enabled and about 1 GB free in your home directory. On first connect the app installs Claude Code and a helper program there.",
+            "reach": "The remote machine's files, tools and network.",
+            "carriesOver": "The app copies most of your enabled user-scope plugins and account skills. It does not copy `~/.claude/skills/`, hooks and settings in `~/.claude/settings.json`, MCP servers in `~/.claude.json` or `.mcp.json`, or Git credentials.",
+            "comesBack": "You review in the desktop app. The task can keep running on the remote machine while the app is closed."
+          }
+        },
+        {
+          "id": "desktop-wsl",
+          "name": "Session: WSL",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use when your repository lives inside a WSL 2 distribution on Windows.",
+          "source": "https://code.claude.com/docs/en/desktop-wsl",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "WSL session.",
+            "needs": "Windows 10 or 11 with WSL 2, an installed distribution, and `git` inside it.",
+            "reach": "Claude Code, its tools and git all run inside the distribution, with its Linux toolchain and paths.",
+            "carriesOver": "Plugins aren't available in WSL sessions.",
+            "comesBack": "The same diff review, branch and pull request status as a local session."
+          }
+        },
+        {
+          "id": "project-new",
+          "name": "Project: new, from scratch",
+          "level": "next",
+          "runsOn": "vendor-cloud",
+          "useWhen": "Use when you have a stream of related tasks that outlasts one session. You describe the work in one conversation and Claude starts a parallel session for each task.",
+          "source": "https://code.claude.com/docs/en/claude-projects",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Projects. The parallel sessions are called threads. Public beta.",
+            "needs": "A Pro, Max, Ultra or Team plan, or an Enterprise seat other than Lite. On Team and Enterprise an Owner has to turn Projects on. For code: a github.com repository you can push to, with the Claude GitHub App installed.",
+            "reach": "Cloud threads work on GitHub repositories and on files you upload, inside the project's cloud environment.",
+            "carriesOver": "Each repository's `CLAUDE.md`, rules, skills, agents and commands. Not its `.mcp.json` servers, and not the hooks, permission rules or `env` in `.claude/settings.json`.",
+            "comesBack": "Each thread reports in the project conversation. Code work arrives as a pull request per thread, and an Overview shows which threads are waiting on you.",
+            "cost": "Uses your plan faster than a single session: each running thread is a full session, the conversation uses tokens of its own, and a thread watching a pull request wakes on new activity."
+          }
+        },
+        {
+          "id": "project-from-session",
+          "name": "Project: from an existing session",
+          "level": "next",
+          "runsOn": "vendor-cloud",
+          "useWhen": "Use when one session has grown into ongoing work, to carry it on as a project instead of starting over.",
+          "source": "https://code.claude.com/docs/en/claude-projects",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Continue in project, or Move to project, in a session's menu.",
+            "needs": "A session you started. On Team and Enterprise plans Continue in project isn't shown; on a Team plan, Move to project works for a cloud session.",
+            "comesBack": "The project opens and Claude reads the session. The original session stays in your list."
+          }
+        },
+        {
+          "id": "project-local-thread",
+          "name": "Project thread on your computer",
+          "level": "advanced",
+          "runsOn": "local",
+          "useWhen": "Use when one task in a project needs something only your machine has, such as a local database or an API behind a VPN.",
+          "source": "https://code.claude.com/docs/en/claude-projects",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "A thread run on your computer as a Remote Control session.",
+            "needs": "Claude Code v2.1.302 or later on that computer, and the folder made available through Remote Control, in the desktop app's settings or with `claude remote-control`. On Team and Enterprise an Owner has to turn Remote Control on.",
+            "reach": "The files, tools, MCP servers and Claude Code settings on that machine, including its hooks and permission rules.",
+            "carriesOver": "Starts with the project's instructions, but without its memory files loaded.",
+            "comesBack": "Reports in the project like any thread. Runs only while that computer is awake with Remote Control on."
+          }
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "name": "Editor extensions",
+      "note": "Claude Code inside the editor you already use.",
+      "options": [
+        {
+          "id": "ide-extension",
+          "name": "VS Code or JetBrains extension",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use when you want to stay in your editor instead of switching to a terminal or another app.",
+          "source": "https://code.claude.com/docs/en/platforms",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "The Claude Code extension for VS Code, which also installs in Cursor, and the plugin for JetBrains IDEs.",
+            "carriesOver": "Local sessions read the same settings, `CLAUDE.md` and `.mcp.json` as the CLI.",
+            "comesBack": "VS Code: inline diffs. JetBrains: a diff viewer."
+          },
+          "sources": ["https://code.claude.com/docs/en/vs-code"],
+          "unverified": [
+            "Install requirements and plan requirements for the extensions; only the platform comparison was read."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-mobile",
+      "name": "Web and mobile",
+      "note": "claude.ai/code in a browser, or the Code tab of the Claude app for iOS and Android.",
+      "options": [
+        {
+          "id": "web-cloud",
+          "name": "Cloud session",
+          "level": "start",
+          "runsOn": "vendor-cloud",
+          "useWhen": "Use to try Claude Code with nothing installed, or to start a task away from your desk.",
+          "source": "https://code.claude.com/docs/en/web-quickstart",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Cloud session. In a browser it is also called Claude Code on the web.",
+            "needs": "A Pro, Max, Ultra or Team plan, or an Enterprise seat that includes Claude Code. A connected GitHub account, and the Claude GitHub App installed for private repositories.",
+            "reach": "The same as a cloud session in the desktop app: a fresh virtual machine managed by Anthropic, a clone of the repository, and network access set per environment.",
+            "carriesOver": "Only what is committed to the repository. Nothing from `~/.claude` on your machine.",
+            "comesBack": "A pushed branch and a diff to review, then a pull request. `claude --teleport` loads the conversation and the branch into your terminal, from a clean checkout of the same repository.",
+            "cost": "Counts toward your plan's usage limits. No separate charge for the cloud VM."
+          },
+          "sources": [
+            "https://code.claude.com/docs/en/claude-code-on-the-web",
+            "https://code.claude.com/docs/en/cloud-environments"
+          ]
+        },
+        {
+          "id": "web-projects",
+          "name": "Projects",
+          "level": "next",
+          "runsOn": "vendor-cloud",
+          "useWhen": "The same projects as in the desktop app, opened from a browser or the phone app.",
+          "source": "https://code.claude.com/docs/en/claude-projects",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Projects, at claude.ai/code or in the Claude mobile app."
+          }
+        },
+        {
+          "id": "remote-control",
+          "name": "Remote Control",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use to steer a session that is running on your computer from a phone or a browser, when the work needs your local files or tools.",
+          "source": "https://code.claude.com/docs/en/mobile",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Remote Control.",
+            "needs": "A session on your machine with Remote Control started, with `claude remote-control` or `/remote-control`. On Team and Enterprise an Owner has to turn it on.",
+            "reach": "The session stays on your machine, with its local filesystem, tools and MCP servers.",
+            "comesBack": "You follow and steer it from claude.ai/code or the mobile app. The machine has to stay on with Claude Code or the desktop app running."
+          },
+          "sources": [
+            "https://code.claude.com/docs/en/platforms",
+            "https://code.claude.com/docs/en/feature-availability"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "name": "Automation",
+      "note": "Claude Code without you at the keyboard. Come back to this later.",
+      "options": [
+        {
+          "id": "cloud-scheduled",
+          "name": "Cloud scheduled tasks",
+          "level": "next",
+          "runsOn": "vendor-cloud",
+          "useWhen": "Use when one task should repeat without a conversation around it, such as a weekly dependency report. A task can also be started by an API call or a GitHub event.",
+          "source": "https://code.claude.com/docs/en/routines",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Cloud scheduled tasks, formerly routines. Research preview.",
+            "needs": "A Pro, Max, Ultra, Team or Enterprise plan. On Team and Enterprise an organization toggle has to be on. Created at claude.ai/code/routines or with `/schedule`.",
+            "reach": "Each run is a cloud session with the repositories and connectors saved in the task.",
+            "cost": "Draws on subscription usage like an interactive session. Separate hourly caps apply, such as 100 scheduled runs per hour for an account."
+          }
+        },
+        {
+          "id": "ci",
+          "name": "GitHub Actions, GitLab CI/CD",
+          "level": "advanced",
+          "runsOn": "varies",
+          "useWhen": "Use when Claude should run inside the build pipeline: answering mentions in pull requests and issues, or running a prompt on a repository event.",
+          "source": "https://code.claude.com/docs/en/github-actions",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Claude Code GitHub Actions (`claude-code-action`), and Claude Code GitLab CI/CD.",
+            "needs": "Admin access to the repository. An API key from the Claude Console, or a subscription token made with `claude setup-token`, saved as a repository secret.",
+            "reach": "Runs inside your repository's workflows, on the CI runner.",
+            "comesBack": "Replies to `@claude` in pull request and issue comments, pushes commits, and can turn an issue into a pull request.",
+            "cost": "Your API key or subscription usage, plus GitHub Actions minutes on GitHub-hosted runners."
+          },
+          "unverified": [
+            "The GitLab CI/CD page was not read; the details above are for GitHub Actions."
+          ]
+        },
+        {
+          "id": "agent-sdk",
+          "name": "Agent SDK",
+          "level": "advanced",
+          "runsOn": "varies",
+          "useWhen": "Use when you are building your own agent or tool on top of Claude Code, in Python or TypeScript.",
+          "source": "https://code.claude.com/docs/en/agent-sdk/overview",
+          "checked": "2026-12-27",
+          "details": {
+            "vendorTerm": "Claude Agent SDK.",
+            "needs": "An API key. The docs say third-party products may not offer claude.ai login or rate limits unless previously approved.",
+            "reach": "Whatever the process you operate can reach. The library runs the Claude Code binary, with its built-in tools, permissions, hooks and MCP.",
+            "carriesOver": "Skills, commands and memory load from the project's `.claude/` and from `~/.claude/`."
+          }
+        }
+      ]
+    }
+  ],
+  "safety": {
+    "note": "Ways to limit what a session can change or reach, in the order the Claude Code docs list them. None is recommended here over another. The docs note that isolation does not change what is sent to the model.",
+    "source": "https://code.claude.com/docs/en/sandbox-environments",
+    "checked": "2026-12-27",
+    "options": [
+      {
+        "name": "Permission modes",
+        "text": "Decide whether an action runs and whether you are asked first: Manual, Accept edits, Plan, Auto and others. The docs describe them as separate from isolation, which limits what a command can reach once it runs.",
+        "source": "https://code.claude.com/docs/en/permission-modes"
+      },
+      {
+        "name": "Sandboxed Bash tool",
+        "text": "Built in and turned on with `/sandbox`, on macOS, Linux and WSL2. Limits file writes and network connections for shell commands. File tools, MCP servers and hooks run outside it, and the docs say it isn't a security boundary.",
+        "source": "https://code.claude.com/docs/en/sandboxing"
+      },
+      {
+        "name": "Sandbox runtime",
+        "text": "`srt claude` wraps the whole Claude Code process, including file tools, MCP servers and hooks, without Docker. You configure the folders and domains it may use. Beta research preview.",
+        "source": "https://code.claude.com/docs/en/sandbox-environments"
+      },
+      {
+        "name": "Dev container",
+        "text": "Claude Code runs inside a Docker container that your editor manages, with the project mounted in. The docs publish an example with a default-deny firewall. Requires Docker.",
+        "source": "https://code.claude.com/docs/en/devcontainer"
+      },
+      {
+        "name": "Custom container",
+        "text": "Any Docker or OCI image, with your own network policy and mounted volumes. Requires Docker.",
+        "source": "https://code.claude.com/docs/en/sandbox-environments"
+      },
+      {
+        "name": "Virtual machine",
+        "text": "A separate operating system with its own kernel: a cloud instance, a local hypervisor or a microVM. The docs name Docker Sandboxes as one product that runs Claude Code in a microVM.",
+        "source": "https://code.claude.com/docs/en/sandbox-environments"
+      },
+      {
+        "name": "Cloud session",
+        "text": "By default, shell commands and file edits run in a virtual machine managed by Anthropic instead of on your machine. See the cloud session entries above.",
+        "source": "https://code.claude.com/docs/en/sandbox-environments"
+      }
+    ]
+  }
+}

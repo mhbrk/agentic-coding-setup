@@ -1,0 +1,5 @@
+{
+  "tools": [
+    { "id": "claude-code", "file": "claude-code.json", "page": "claude-code/" }
+  ]
+}
