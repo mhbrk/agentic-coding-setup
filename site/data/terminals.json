@@ -1,0 +1,96 @@
+{
+  "id": "terminals",
+  "title": "Running several agents",
+  "summary": "Terminals built for keeping several coding agents going at once. Each shows which agent is working and which is waiting for you, and keeps sessions alive when you close the window.",
+  "checked": "2026-12-28",
+  "intro": [
+    "You don't need any of this to start. With one agent in one terminal, skip this page and come back when you lose track of which session is waiting for you.",
+    "These are terminals, not coding agents. You still install and sign in to the agent itself, and you run it inside one of these.",
+    "A terminal does not change where your code goes. An agent running in it still sends the code it reads to its vendor's model, and it runs commands on whichever machine the session is on.",
+    "Each agent also has its own built-in ways to run work in parallel. Those are on the agent's own page."
+  ],
+  "words": [
+    ["Multiplexer", "A program that runs several terminal sessions behind one window and keeps them running when the window closes."],
+    ["Detach", "Close the window, or disconnect from it, while the programs in it keep running. Attaching brings them back on screen."],
+    ["Hook", "A command an agent runs by itself at set moments, such as when it starts or stops to ask you something. Some terminals install one so the agent can report its state."],
+    ["Skill", "A set of instructions installed for an agent. Here it teaches the agent the terminal's commands, so the agent can open panes or read another session."]
+  ],
+  "tools": [
+    {
+      "id": "agterm",
+      "name": "agterm",
+      "maker": "umputun",
+      "what": "A native macOS terminal that groups sessions into named workspaces. Its bundled command-line tool, `agtermctl`, can script almost everything in it.",
+      "source": "https://agterm.com/docs",
+      "sources": ["https://github.com/umputun/agterm"],
+      "checked": "2026-12-28",
+      "details": {
+        "platforms": "Apple Silicon Macs running macOS 14 or later. Sessions can also run on another Mac, or on a Linux host running `agterm-server`.",
+        "cost": "Open source under the MIT licence.",
+        "agents": "Status hooks for Claude Code, Codex and Antigravity CLI, and for Pi, OpenCode and GitHub Copilot CLI. The agent skill is for Claude Code and Codex.",
+        "status": "The agent reports its own state through hooks that you install from the Help menu. The session's row in the sidebar then shows active, blocked or completed.",
+        "keeps": "In Live sessions mode, the programs in primary and split panes keep running while you quit, update or relaunch agterm, and the next launch reattaches to them. That mode needs zsh or fish as the login shell. The other two restore modes start fresh shells or re-run the commands captured at quit.",
+        "remote": "Over key-based ssh. A session on another Mac running agterm in Live sessions mode opens as a row in your sidebar. A Linux host runs sessions under `agterm-server`, where they keep running when the Mac sleeps or the network drops.",
+        "control": "`agtermctl` talks to the running app over a local socket: it creates sessions, types into them, reads their text back and sets the status. An installable skill teaches an agent those commands.",
+        "also": "Reviews: an agent asks you to read a plan, a diff or an HTML page, you write notes on its lines, and the agent gets them back when you press Submit."
+      }
+    },
+    {
+      "id": "herdr",
+      "name": "Herdr",
+      "maker": "herdrdev",
+      "what": "A terminal workspace manager that runs inside the terminal you already use. A background server keeps the panes running, arranged as workspaces, tabs and panes. A separate desktop app does the same job in its own window.",
+      "source": "https://herdr.dev/docs/agents/",
+      "sources": [
+        "https://herdr.dev/docs/concepts/",
+        "https://herdr.dev/docs/session-state/",
+        "https://herdr.dev/docs/connecting-machines/",
+        "https://herdr.dev/docs/install/",
+        "https://github.com/herdrdev/herdr-app"
+      ],
+      "checked": "2026-12-28",
+      "details": {
+        "platforms": "Linux, macOS and Windows for the terminal version. The desktop app has builds for Linux, Apple Silicon Macs and x64 Windows.",
+        "cost": "Open source under the Apache 2.0 licence.",
+        "agents": "Claude Code, Codex and Antigravity CLI are in its list of supported agents, with about twenty others. An agent that is not on the list still runs, as a plain terminal.",
+        "status": "For the agents it supports, Herdr finds the agent's process in each pane and reads what it draws on screen, with nothing to install. It shows working, blocked, done (finished and not yet looked at) or idle. Some agents report their own state instead.",
+        "keeps": "Detaching leaves the server and every process running. After the server itself restarts, the layout comes back but the original processes are gone. An agent returns to the same conversation only if you installed its integration with `herdr integration install`.",
+        "remote": "Saved SSH machines sit beside local work in one window, with one combined list of agents. Each machine keeps its own Herdr server, so losing the connection to one does not disconnect the others.",
+        "control": "A command-line tool and a local socket API. Agents can open panes, prompt each other and wait until another agent is blocked. An agent skill file teaches Claude Code or another agent the commands."
+      }
+    },
+    {
+      "id": "rex",
+      "name": "Rex",
+      "maker": "Superlogical",
+      "what": "A terminal app combined with a multiplexer. Your sessions run on a Rex server, and the apps are clients that connect to it.",
+      "source": "https://www.superlogical.com/rex/docs/what-is-rex",
+      "sources": [
+        "https://www.superlogical.com/rex/docs/installation",
+        "https://www.superlogical.com/rex/docs/automate/agent-skill",
+        "https://www.superlogical.com/rex/docs/features/session-restore",
+        "https://www.superlogical.com/rex/docs/linux/remote-access",
+        "https://www.superlogical.com/updates/rex-available-to-everyone"
+      ],
+      "checked": "2026-12-28",
+      "details": {
+        "platforms": "Apps for Mac (macOS 15 or later), iPhone and iPad. The Windows app is in beta, for members of the Rex Discord, and a Linux app is not available yet. The server runs on Linux, FreeBSD and Windows, and the Mac app runs one for you.",
+        "cost": "Free, with no account. Superlogical says it always will be.",
+        "agents": "`rex skill setup` sets up Claude Code, Codex and Antigravity CLI, and also OpenCode and Pi. It installs a skill for all five and a hook for the first three.",
+        "status": "A program reports its own state through the Program Status Protocol, a terminal escape sequence that Rex documents for anyone to adopt: working, waiting on you, finished or failed. Rex shows it on the program's tab and in the session picker.",
+        "keeps": "Sessions keep going when you disconnect, and any device picks them up. After the server restarts, every session, tab and pane comes back. Claude Code returns to the same conversation if Rex's hook is installed. The docs say Codex does not resume yet.",
+        "remote": "An app can connect to several servers at once: over a Unix socket on the same machine, over SSH, or over Tailscale. The docs recommend SSH for now, because fuller sign-in controls are still planned.",
+        "control": "The `rex` command-line tool opens sessions, splits panes, types into terminals and reads their screens. A built-in agent skill teaches agents those commands.",
+        "also": "The docs say Rex collects no telemetry. The Mac app checks for updates about once a day, and that check cannot be turned off."
+      },
+      "unverified": [
+        "Whether Rex's source code is available, and under what licence. The documentation does not say.",
+        "Which agents report their state to Rex. The docs describe the protocol but do not list the agents that send it, with or without Rex's hook."
+      ]
+    }
+  ],
+  "notes": [
+    "Where a tool has no line for a field, its documentation did not state one.",
+    "Similar terminals exist that are not listed yet. Being listed here is not a recommendation, and being left out is not a judgement."
+  ]
+}

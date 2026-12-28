@@ -56,6 +56,35 @@ for (const entry of read('tools.json').tools) {
   }
 }
 
+// The "Running several agents" page: terminals that host agents, with their own lighter set of fields.
+{
+  const TERMINAL_DETAILS = ['platforms', 'cost', 'agents', 'status', 'keeps', 'remote', 'control', 'also'];
+  const at = (where, msg) => errors.push(`terminals.json: ${where}: ${msg}`);
+  const page = read('terminals.json');
+  if (!existsSync(new URL('../terminals/index.html', dir))) at('page', 'terminals/index.html not found');
+  for (const key of ['title', 'summary']) if (!isText(page[key])) at(key, 'missing');
+  if (!isDate(page.checked)) at('checked', 'must be YYYY-MM-DD');
+  for (const key of ['intro', 'notes']) for (const line of page[key] ?? []) if (!isText(line)) at(key, 'empty line');
+  for (const pair of page.words ?? []) if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(isText)) at('words', 'each entry is [word, meaning]');
+  const ids = new Set();
+  for (const t of page.tools ?? []) {
+    const where = t.id ?? '?';
+    if (!/^[a-z0-9-]+$/.test(t.id ?? '')) at(where, 'id must be lowercase letters, digits and dashes');
+    if (ids.has(t.id)) at(where, 'duplicate id');
+    ids.add(t.id);
+    for (const key of ['name', 'maker', 'what']) if (!isText(t[key])) at(where, `${key} missing`);
+    if (!isUrl(t.source)) at(where, 'source must be an https URL');
+    if (!isDate(t.checked)) at(where, 'checked must be YYYY-MM-DD');
+    for (const url of t.sources ?? []) if (!isUrl(url)) at(where, `bad extra source ${url}`);
+    for (const [key, value] of Object.entries(t.details ?? {})) {
+      if (!TERMINAL_DETAILS.includes(key)) at(where, `unknown details field "${key}"`);
+      if (!isText(value)) at(where, `details.${key} is empty: leave the field out instead`);
+    }
+    for (const note of t.unverified ?? []) if (!isText(note)) at(where, 'empty unverified note');
+  }
+  if (!ids.size) at('tools', 'no terminals');
+}
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
