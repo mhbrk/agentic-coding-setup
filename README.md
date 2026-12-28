@@ -12,7 +12,7 @@ The guide is independent and is not affiliated with Anthropic, OpenAI or Google.
 | OpenAI Codex | Published |
 | Google Antigravity | Published |
 
-A separate page, "Running several agents", lists terminals built for keeping several agents going at once: agterm, Herdr and Rex. They are not coding agents, so they have their own page and their own shorter set of fields.
+A separate page, "Running several agents", lists terminals for keeping several agents going at once: agterm, cmux, Herdr, Rex and tmux. They are not coding agents, so they have their own page and their own shorter set of fields.
 
 ## How it is built
 

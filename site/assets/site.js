@@ -277,7 +277,7 @@
     app.appendChild(el('p', { class: 'sub', text: 'Not needed to start. Once you have several sessions going, it gets hard to see which one is waiting for you.' }));
     app.appendChild(el('div', { class: 'note' }, el('p', {}, [
       link(TERMINALS_PAGE, 'Running several agents'),
-      ' lists terminals built for that. They are not coding agents: you run one of the tools above inside them.'
+      ' lists terminals that help with that. They are not coding agents: you run one of the tools above inside them.'
     ])));
 
     app.appendChild(footer([
@@ -362,7 +362,7 @@
     app.appendChild(el('div', { class: 'note' }, el('p', {}, [
       'Running several sessions at once? ',
       link(ROOT + TERMINALS_PAGE, 'Running several agents'),
-      ' lists terminals that show which one is waiting for you. They work alongside ' + tool.name + ' and are not part of it.'
+      ' lists terminals for keeping track of them. They work alongside ' + tool.name + ' and are not part of it.'
     ])));
 
     app.appendChild(footer([

@@ -1,7 +1,7 @@
 {
   "id": "terminals",
   "title": "Running several agents",
-  "summary": "Terminals built for keeping several coding agents going at once. Each shows which agent is working and which is waiting for you, and keeps sessions alive when you close the window.",
+  "summary": "Terminals for keeping several coding agents going at once. Most show which agent is waiting for you, and most can keep sessions running after you close the window. Each entry says how.",
   "checked": "2026-12-28",
   "intro": [
     "You don't need any of this to start. With one agent in one terminal, skip this page and come back when you lose track of which session is waiting for you.",
@@ -10,10 +10,22 @@
     "Each agent also has its own built-in ways to run work in parallel. Those are on the agent's own page."
   ],
   "words": [
-    ["Multiplexer", "A program that runs several terminal sessions behind one window and keeps them running when the window closes."],
-    ["Detach", "Close the window, or disconnect from it, while the programs in it keep running. Attaching brings them back on screen."],
-    ["Hook", "A command an agent runs by itself at set moments, such as when it starts or stops to ask you something. Some terminals install one so the agent can report its state."],
-    ["Skill", "A set of instructions installed for an agent. Here it teaches the agent the terminal's commands, so the agent can open panes or read another session."]
+    [
+      "Multiplexer",
+      "A program that runs several terminal sessions behind one window and keeps them running when the window closes."
+    ],
+    [
+      "Detach",
+      "Close the window, or disconnect from it, while the programs in it keep running. Attaching brings them back on screen."
+    ],
+    [
+      "Hook",
+      "A command an agent runs by itself at set moments, such as when it starts or stops to ask you something. Some terminals install one so the agent can report its state."
+    ],
+    [
+      "Skill",
+      "A set of instructions installed for an agent. Here it teaches the agent the terminal's commands, so the agent can open panes or read another session."
+    ]
   ],
   "tools": [
     {
@@ -22,7 +34,9 @@
       "maker": "umputun",
       "what": "A native macOS terminal that groups sessions into named workspaces. Its bundled command-line tool, `agtermctl`, can script almost everything in it.",
       "source": "https://agterm.com/docs",
-      "sources": ["https://github.com/umputun/agterm"],
+      "sources": [
+        "https://github.com/umputun/agterm"
+      ],
       "checked": "2026-12-28",
       "details": {
         "platforms": "Apple Silicon Macs running macOS 14 or later. Sessions can also run on another Mac, or on a Linux host running `agterm-server`.",
@@ -87,6 +101,49 @@
         "Whether Rex's source code is available, and under what licence. The documentation does not say.",
         "Which agents report their state to Rex. The docs describe the protocol but do not list the agents that send it, with or without Rex's hook."
       ]
+    },
+    {
+      "id": "cmux",
+      "name": "cmux",
+      "maker": "Manaflow",
+      "what": "A native macOS terminal built on Ghostty's engine. It adds a sidebar of vertical tabs, notifications for when an agent needs you, and a browser pane beside the terminal.",
+      "source": "https://github.com/manaflow-ai/cmux",
+      "checked": "2026-12-28",
+      "details": {
+        "platforms": "macOS. An iPhone app that attaches to the Mac's terminals is in beta.",
+        "cost": "Free and open source under GPL-3.0-or-later. Its server software is under the Business Source License 1.1. A paid plan, cmux Pro, gives early access to newer parts such as the iPhone app and cloud machines.",
+        "agents": "Its README names Claude Code and Codex among the agents with resume hooks, and says any agent that runs in a terminal works. It does not name Antigravity.",
+        "status": "Through notifications. cmux picks up the standard terminal notification sequences, and `cmux notify` can be wired into an agent's hooks. A pane that needs attention gets a blue ring and its tab lights up in the sidebar.",
+        "keeps": "Quitting saves the layout, working directories and, as far as it can, the scrollback. Running programs are not kept by default. For that you opt in with `cmux local-tmux` or `cmux local-zellij`. Agent conversations can resume after you install its hooks with `cmux hooks setup`.",
+        "remote": "`cmux ssh user@remote` creates a workspace for a remote machine. Browser panes in it go through the remote machine's network.",
+        "control": "A command-line tool and a socket API create workspaces, split panes, send keystrokes and drive the browser pane.",
+        "also": "`cmux claude-teams` runs Claude Code's teammate mode with each teammate in its own split, without tmux."
+      },
+      "unverified": [
+        "The minimum macOS version. The README does not state one.",
+        "This entry comes from the project's README. Its documentation site at cmux.com was not read."
+      ]
+    },
+    {
+      "id": "tmux",
+      "name": "tmux",
+      "maker": "the tmux project",
+      "what": "A general terminal multiplexer: it runs several programs in one terminal, and lets you detach from them and reattach later. It was not built for coding agents, and some tools on this page work with it or follow its model.",
+      "source": "https://github.com/tmux/tmux/wiki/Getting-Started",
+      "sources": [
+        "https://github.com/tmux/tmux",
+        "https://github.com/tmux/tmux/wiki/Control-Mode"
+      ],
+      "checked": "2026-12-28",
+      "details": {
+        "platforms": "OpenBSD, FreeBSD, NetBSD, Linux, macOS and Solaris. It runs inside the terminal you already use.",
+        "cost": "Free and open source under the ISC licence.",
+        "agents": "None. Its documentation does not mention coding agents. Any program that runs in a terminal runs inside it, and that includes an agent's command-line tool.",
+        "status": "It doesn't. tmux has no notion of an agent's state. It has general alerts for a window: activity, a bell, or silence.",
+        "keeps": "Detaching leaves the programs running under the tmux server, a background process on that machine. By default the server exits when no programs are left running in it.",
+        "remote": "You run tmux on the remote machine itself, over ssh. Programs there survive a dropped connection, and you can attach again from another computer.",
+        "control": "tmux commands can be run from scripts, for example `send-keys` to type into a pane and `capture-pane` to read it. Control mode offers the same commands over a text protocol."
+      }
     }
   ],
   "notes": [
