@@ -1,5 +1,5 @@
 /* Renders the guide from the JSON files in ../data. No dependencies, no build step.
-   Pages call Guide.home() or Guide.tool() after setting data-root on <html>. */
+   Pages call Guide.home(), Guide.tool() or Guide.terminals() after setting data-root on <html>. */
 (function () {
   'use strict';
 
@@ -30,6 +30,18 @@
     ['cost', 'What it costs against your plan']
   ];
 
+  // Fields for the terminals on the "Running several agents" page, in display order.
+  var TERMINAL_FIELDS = [
+    ['platforms', 'Where it runs'],
+    ['cost', 'Licence and price'],
+    ['agents', 'Which of this guide\u2019s agents its docs name'],
+    ['status', 'How it knows an agent needs you'],
+    ['keeps', 'What survives closing it or a restart'],
+    ['remote', 'Other machines'],
+    ['control', 'How an agent can drive it'],
+    ['also', 'Also']
+  ];
+
   var LEVEL_NOTE = 'The levels are a suggested learning order inside one tool, not an official ranking. ' +
     'Don\u2019t compare them across tools: what is advanced in one may be the default in another.';
 
@@ -37,6 +49,11 @@
 
   var DISCLAIMER = 'This guide is independent and is not affiliated with Anthropic, OpenAI or Google. ' +
     'Product names belong to their owners.';
+
+  var TERMINALS_DISCLAIMER = 'This guide is independent and is not affiliated with Anthropic, OpenAI or Google, ' +
+    'or with the makers of the terminals listed here. Product names belong to their owners.';
+
+  var TERMINALS_PAGE = 'terminals/';
 
   /* ---------- small DOM helpers ---------- */
 
@@ -88,6 +105,42 @@
     return el('span', { class: 'tag ' + def.cls, text: def.label(tool) });
   }
 
+  function factList(fields, details) {
+    var facts = el('dl', { class: 'facts' });
+    fields.forEach(function (field) {
+      var value = details && details[field[0]];
+      if (!value) return;
+      facts.appendChild(el('dt', { text: field[1] }));
+      facts.appendChild(el('dd', {}, rich(value)));
+    });
+    return facts;
+  }
+
+  function unverifiedNotes(list) {
+    return (list || []).map(function (text) {
+      return el('div', { class: 'unverified' }, [el('b', { text: 'Unverified: ' }), rich(text)]);
+    });
+  }
+
+  function sourceLine(entry) {
+    var src = el('div', { class: 'src' }, ['Source: ', sourceLink(entry.source)]);
+    (entry.sources || []).forEach(function (url) {
+      src.appendChild(document.createTextNode(', '));
+      src.appendChild(sourceLink(url));
+    });
+    src.appendChild(document.createTextNode('. Checked ' + date(entry.checked) + '.'));
+    return src;
+  }
+
+  function wordList(pairs) {
+    var words = el('dl', { class: 'words' });
+    pairs.forEach(function (pair) {
+      words.appendChild(el('dt', { text: pair[0] }));
+      words.appendChild(el('dd', { text: pair[1] }));
+    });
+    return words;
+  }
+
   function allOptions(tool) {
     return tool.groups.reduce(function (list, group) {
       group.options.forEach(function (option) { option.group = group.name; });
@@ -131,8 +184,8 @@
     return el('div', { class: 'top' }, [homeLink ? link(ROOT || './', '\u2190 All tools') : null, button]);
   }
 
-  function footer(lines) {
-    return el('footer', {}, lines.concat([DISCLAIMER]).map(function (line) {
+  function footer(lines, disclaimer) {
+    return el('footer', {}, lines.concat([disclaimer || DISCLAIMER]).map(function (line) {
       return el('p', {}, typeof line === 'string' ? line : line);
     }));
   }
@@ -218,12 +271,14 @@
 
     app.appendChild(el('h2', { text: '3. Words you will meet' }));
     app.appendChild(el('p', { class: 'sub', text: 'General meanings. Each vendor uses its own names, which the tool pages give.' }));
-    var words = el('dl', { class: 'words' });
-    WORDS.forEach(function (pair) {
-      words.appendChild(el('dt', { text: pair[0] }));
-      words.appendChild(el('dd', { text: pair[1] }));
-    });
-    app.appendChild(words);
+    app.appendChild(wordList(WORDS));
+
+    app.appendChild(el('h2', { text: '4. Later: running several agents' }));
+    app.appendChild(el('p', { class: 'sub', text: 'Not needed to start. Once you have several sessions going, it gets hard to see which one is waiting for you.' }));
+    app.appendChild(el('div', { class: 'note' }, el('p', {}, [
+      link(TERMINALS_PAGE, 'Running several agents'),
+      ' lists terminals built for that. They are not coding agents: you run one of the tools above inside them.'
+    ])));
 
     app.appendChild(footer([
       'Every entry was checked against the vendor\u2019s official documentation and links to the page it came from. These products change quickly, so check the date on each entry.'
@@ -238,26 +293,10 @@
       el('p', {}, rich(option.useWhen))
     ]);
 
-    var facts = el('dl', { class: 'facts' });
-    FIELDS.forEach(function (field) {
-      var value = option.details && option.details[field[0]];
-      if (!value) return;
-      facts.appendChild(el('dt', { text: field[1] }));
-      facts.appendChild(el('dd', {}, rich(value)));
-    });
+    var facts = factList(FIELDS, option.details);
     if (facts.childNodes.length) leaf.appendChild(facts);
-
-    (option.unverified || []).forEach(function (text) {
-      leaf.appendChild(el('div', { class: 'unverified' }, [el('b', { text: 'Unverified: ' }), rich(text)]));
-    });
-
-    var src = el('div', { class: 'src' }, ['Source: ', sourceLink(option.source)]);
-    (option.sources || []).forEach(function (url) {
-      src.appendChild(document.createTextNode(', '));
-      src.appendChild(sourceLink(url));
-    });
-    src.appendChild(document.createTextNode('. Checked ' + date(option.checked) + '.'));
-    leaf.appendChild(src);
+    unverifiedNotes(option.unverified).forEach(function (note) { leaf.appendChild(note); });
+    leaf.appendChild(sourceLine(option));
     return leaf;
   }
 
@@ -320,10 +359,57 @@
       ]));
     }
     app.appendChild(tree);
+    app.appendChild(el('div', { class: 'note' }, el('p', {}, [
+      'Running several sessions at once? ',
+      link(ROOT + TERMINALS_PAGE, 'Running several agents'),
+      ' lists terminals that show which one is waiting for you. They work alongside ' + tool.name + ' and are not part of it.'
+    ])));
 
     app.appendChild(footer([
       el('span', {}, ['Checked against the ', link(tool.docs, tool.name + ' documentation'), ' on ' + date(tool.checked) + '. Anything marked unverified could not be confirmed there.'])
     ].concat(tool.notes || [])));
+
+    if (location.hash.length > 1) {
+      var target = document.getElementById(location.hash.slice(1));
+      if (target) target.scrollIntoView();
+    }
+  }
+
+  /* ---------- terminals page ---------- */
+
+  function renderTerminals(app, page) {
+    app.textContent = '';
+    app.appendChild(topBar(true));
+    app.appendChild(el('header', {}, [
+      el('h1', { text: page.title }),
+      el('p', { text: page.summary })
+    ]));
+
+    app.appendChild(el('h2', { text: '1. Do you need this yet?' }));
+    app.appendChild(el('div', { class: 'note' }, page.intro.map(function (line) {
+      return el('p', { text: line });
+    })));
+
+    app.appendChild(el('h2', { text: '2. The terminals' }));
+    app.appendChild(el('p', { class: 'sub', text: 'Listed alphabetically, each described from its own documentation. The list does not recommend one.' }));
+    var tree = el('div', { class: 'tree' });
+    page.tools.forEach(function (tool) {
+      var leaf = el('li', { class: 'leaf' }, [el('p', {}, rich(tool.what)), factList(TERMINAL_FIELDS, tool.details)]);
+      unverifiedNotes(tool.unverified).forEach(function (note) { leaf.appendChild(note); });
+      leaf.appendChild(sourceLine(tool));
+      tree.appendChild(el('details', { class: 'branch', open: '', id: tool.id }, [
+        el('summary', {}, [tool.name, el('small', { text: 'Made by ' + tool.maker })]),
+        el('ul', {}, leaf)
+      ]));
+    });
+    app.appendChild(tree);
+
+    app.appendChild(el('h2', { text: '3. Words you will meet' }));
+    app.appendChild(wordList(page.words));
+
+    app.appendChild(footer([
+      'Every entry was checked against the tool\u2019s own documentation on ' + date(page.checked) + ' and links to the pages it came from. Anything marked unverified could not be confirmed there.'
+    ].concat(page.notes || []), TERMINALS_DISCLAIMER));
 
     if (location.hash.length > 1) {
       var target = document.getElementById(location.hash.slice(1));
@@ -339,6 +425,13 @@
       loadTools().then(function (tools) {
         tools.sort(function (a, b) { return a.name.localeCompare(b.name); });
         renderHome(app, tools);
+      }).catch(function (err) { fail(app, err); });
+    },
+    terminals: function () {
+      var app = document.getElementById('app');
+      getJSON('data/terminals.json').then(function (page) {
+        page.tools.sort(function (a, b) { return a.name.localeCompare(b.name); });
+        renderTerminals(app, page);
       }).catch(function (err) { fail(app, err); });
     },
     tool: function () {

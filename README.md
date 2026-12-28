@@ -12,6 +12,8 @@ The guide is independent and is not affiliated with Anthropic, OpenAI or Google.
 | OpenAI Codex | Published |
 | Google Antigravity | Published |
 
+A separate page, "Running several agents", lists terminals built for keeping several agents going at once: agterm, Herdr and Rex. They are not coding agents, so they have their own page and their own shorter set of fields.
+
 ## How it is built
 
 A static site with no build step and no third-party scripts. The pages draw themselves from JSON data files with one small script.
@@ -22,12 +24,14 @@ site/
   claude-code/index.html  one short page per tool
   codex/index.html
   antigravity/index.html
+  terminals/index.html  "Running several agents": terminals that host agents
   assets/site.css       look, light and dark themes
   assets/site.js        draws both kinds of page from the data
   data/tools.json       the list of tools
   data/claude-code.json one data file per tool
   data/codex.json
   data/antigravity.json
+  data/terminals.json   the terminals, all in one file
 tools/validate.mjs      checks the data files (run in CI before each deploy)
 .github/workflows/pages.yml  publishes site/ to GitHub Pages
 ```
@@ -83,10 +87,27 @@ Text in the data files is plain text. Backticks mark `code`.
 
 The home page picks the new tool up from the data.
 
+## Add a terminal
+
+Terminals that host agents go in `site/data/terminals.json`, not in a file of their own. Add an entry to `tools` with `id`, `name`, `maker`, `what` (one or two plain sentences), `source`, `checked`, and whichever of these `details` fields its documentation covers:
+
+| Field | Shown as |
+| :- | :- |
+| `platforms` | Where it runs |
+| `cost` | Licence and price |
+| `agents` | Which of this guide's agents its docs name |
+| `status` | How it knows an agent needs you |
+| `keeps` | What survives closing it or a restart |
+| `remote` | Other machines |
+| `control` | How an agent can drive it |
+| `also` | Also |
+
+`unverified` and `sources` work as they do for a tool. The page sorts the terminals alphabetically and does not rank them. Then run `node tools/validate.mjs`.
+
 ## Rules for the content
 
 - Nothing is written from memory. Every entry cites the official page it came from and the date it was checked.
-- Each tool is described in the same neutral tone, with no ranking between vendors.
+- Each tool is described in the same neutral tone, with no ranking between vendors. The same goes for the terminals.
 - The home page compares tools only on the shared fields.
 - The safety-boundary section lists options without recommending one.
 - The published site is public, so nothing about anyone's own machines or setup goes into the content.
