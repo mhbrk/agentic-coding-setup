@@ -380,7 +380,7 @@
       },
       {
         "name": "Turbo",
-        "text": "Turbo, or `--dangerously-skip-permissions` in the CLI, turns the sandbox off and skips most approval prompts. Explicit Deny rules and browser file uploads still ask. The docs keep it for trusted, isolated spaces.",
+        "text": "Turbo, or `--dangerously-skip-permissions` in the CLI, turns the sandbox off and skips most approval prompts. Explicit Deny rules still block what they name, and browser file uploads still ask. The docs keep it for trusted, isolated spaces.",
         "source": "https://antigravity.google/docs/learn/permissions-and-unattended-runs/"
       },
       {
