@@ -1,6 +1,7 @@
 {
   "tools": [
     { "id": "claude-code", "file": "claude-code.json", "page": "claude-code/" },
-    { "id": "codex", "file": "codex.json", "page": "codex/" }
+    { "id": "codex", "file": "codex.json", "page": "codex/" },
+    { "id": "antigravity", "file": "antigravity.json", "page": "antigravity/" }
   ]
 }

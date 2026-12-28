@@ -10,7 +10,7 @@ The guide is independent and is not affiliated with Anthropic, OpenAI or Google.
 | :- | :- |
 | Claude Code | Published |
 | OpenAI Codex | Published |
-| Google Antigravity | Planned |
+| Google Antigravity | Published |
 
 ## How it is built
 
@@ -21,11 +21,13 @@ site/
   index.html            home page: compares tools on the shared fields only
   claude-code/index.html  one short page per tool
   codex/index.html
+  antigravity/index.html
   assets/site.css       look, light and dark themes
   assets/site.js        draws both kinds of page from the data
   data/tools.json       the list of tools
   data/claude-code.json one data file per tool
   data/codex.json
+  data/antigravity.json
 tools/validate.mjs      checks the data files (run in CI before each deploy)
 .github/workflows/pages.yml  publishes site/ to GitHub Pages
 ```

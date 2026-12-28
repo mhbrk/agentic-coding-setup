@@ -1,0 +1,413 @@
+{
+  "id": "antigravity",
+  "name": "Google Antigravity",
+  "vendor": "Google",
+  "vendorCloud": "Google's cloud",
+  "docs": "https://antigravity.google/docs/overview/",
+  "checked": "2026-12-28",
+  "summary": "Google's coding agent. It runs in a desktop app, a terminal, editor extensions, a browser and a phone app.",
+  "notes": [
+    "Where an option has no line for a field, the page it was checked against did not state one.",
+    "Google's docs call each place you can use Antigravity a surface, and use the word remote for three different things: Connect over SSH (your own Linux server), Remote Control (steering your own computer from another device) and Remote Agents (Google's cloud).",
+    "Plans named here are personal Google Account plans. Work accounts (Gemini Team plans, Google Workspace pay-as-you-go, Gemini Enterprise) have their own rules, and several features are off until an administrator enables them. Remote Agents are not supported on Gemini Enterprise.",
+    "Some features need a minimum app or CLI version, which the docs state on each page."
+  ],
+  "startingPoints": [
+    {
+      "situation": "My code is on my computer",
+      "option": "app-local",
+      "why": "You review changes file by file in a Review pane, comment on lines, and commit from the app. With the default preset, commands run inside a sandbox when one is available."
+    },
+    {
+      "situation": "My code is on GitHub and I want no setup",
+      "option": "remote-agents",
+      "why": "Runs in an environment Google hosts and keeps going while your computer is asleep. It starts from a browser, and you can try a prompt without a project."
+    },
+    {
+      "situation": "I already work in a terminal",
+      "option": "cli-session",
+      "why": "One loop in your project folder: Antigravity reads files, edits them and runs the tools already installed on your machine."
+    },
+    {
+      "situation": "My code is on a server I manage",
+      "option": "app-ssh",
+      "why": "The desktop app opens a Linux host over SSH in its own window, and the agent's tools and commands run on that machine. Antigravity installs its server there for you."
+    }
+  ],
+  "habits": [
+    {
+      "title": "Give the agent a way to check its work.",
+      "text": "The CLI best-practices page calls a local check, such as unit tests or a build command, the most effective way to get correct changes. Name the command in your prompt and ask the agent to run it.",
+      "source": "https://antigravity.google/docs/cli/best-practices/"
+    },
+    {
+      "title": "Ask for a plan first.",
+      "text": "`/plan` explores the code without changing it, asks questions where the task is unclear, and writes an Implementation Plan. Nothing is edited until you choose Proceed.",
+      "source": "https://antigravity.google/docs/plan/"
+    },
+    {
+      "title": "Know which permission preset you are in.",
+      "text": "The defaults differ by where you work. The desktop app starts in Request Review. The CLI starts in `auto` on personal accounts where the sandbox is available. Remote Agents start in Turbo, which runs commands in the cloud environment without asking.",
+      "source": "https://antigravity.google/docs/permissions/"
+    },
+    {
+      "title": "Write down project rules.",
+      "text": "An `AGENTS.md` file in the workspace root is added to the agent's context in every session: conventions to follow, what to avoid, what to run before finishing.",
+      "source": "https://antigravity.google/docs/rules/"
+    }
+  ],
+  "groups": [
+    {
+      "id": "desktop",
+      "name": "Antigravity App",
+      "note": "The desktop app. You choose where each conversation runs when you start it.",
+      "options": [
+        {
+          "id": "app-local",
+          "name": "Conversation: local mode",
+          "level": "start",
+          "runsOn": "local",
+          "useWhen": "Use when the code is on this computer and you want to review changes visually, without a terminal.",
+          "source": "https://antigravity.google/docs/projects/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Local mode, in a project in the Antigravity App. A project is a set of folders that defines what the agent may work with.",
+            "needs": "The Antigravity App for macOS 13 or later, Windows 10 (64-bit) or 11, or Linux, and a Google Account to sign in. Every personal plan includes the app, the Free plan too. Then create a project and add one or more folders.",
+            "reach": "The agent works directly in the project's folders, with read and write access to them. Under the default preset, Request Review, commands run in the terminal sandbox when it is available (project and temporary folders, no network) and ask before running outside it. Reading web pages and using MCP tools ask first.",
+            "carriesOver": "This is your local configuration: `AGENTS.md` and `GEMINI.md` files, the project's `.agents/` folder and your personal `~/.gemini/config/` folder are read directly. The app, the CLI and the IDE extensions share them, and your sign-in.",
+            "comesBack": "Edits land in your folders. The Review pane shows them as diffs, file by file; you can comment on lines for the agent, stage or discard files, commit and push.",
+            "cost": "Draws on your plan's model quota. Free and Google AI Plus have a weekly rate limit; paid Google AI Pro and Ultra refresh every 5 hours up to a weekly limit, and can use purchased AI credits after that. A personal Gemini API key can bill local conversations per token instead."
+          },
+          "sources": [
+            "https://antigravity.google/docs/getting-started/",
+            "https://antigravity.google/docs/permissions/",
+            "https://antigravity.google/docs/customization-discovery/",
+            "https://antigravity.google/docs/review-changes/",
+            "https://antigravity.google/docs/plans/"
+          ]
+        },
+        {
+          "id": "app-worktree",
+          "name": "Conversation: new worktree",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use to keep your working folder untouched during a larger task, or to run several agents on one repository without them colliding.",
+          "source": "https://antigravity.google/docs/projects/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "New worktree mode. It is chosen in the worktree selector when a conversation starts.",
+            "needs": "A project folder that is a Git checkout, and the Software Engineering interface layout. The Knowledge Work layout does not show the selector.",
+            "reach": "A new Git worktree made for the conversation, on your computer. Project folders that are not Git checkouts are used in place."
+          },
+          "unverified": [
+            "How changes move from the new worktree back to your own checkout. The Projects and Review changes pages do not describe that step."
+          ]
+        },
+        {
+          "id": "app-ssh",
+          "name": "Project on an SSH host",
+          "level": "next",
+          "runsOn": "own-server",
+          "useWhen": "Use when the project already lives on a remote Linux machine you manage, and work should continue there while your laptop sleeps.",
+          "source": "https://antigravity.google/docs/ssh/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Connect over SSH. The host opens in its own app window, marked SSH and the host name.",
+            "needs": "The Antigravity App and OpenSSH on your computer. The host must be 64-bit Linux with `glibc` 2.26 or later (not macOS, Windows or Alpine), allow SSH port forwarding, have outbound HTTPS access and a writable home directory. Antigravity installs its server on the host for you, and you sign in again for that host.",
+            "reach": "Agent tools, shell commands, the terminal sandbox, permissions and Git worktrees all run on the host. The built-in browser is not shown; `/browser` attaches to Chrome running on the host.",
+            "carriesOver": "Skills, rules, hooks, MCP servers and plugins load from `~/.gemini/` and the project folders on the host, not from your computer.",
+            "comesBack": "You work in the app window as with a local project. Closing the window leaves the server and agents running on the host, and you can reconnect at any time."
+          }
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "name": "Antigravity CLI",
+      "note": "Runs wherever you launch it. The command is `agy`.",
+      "options": [
+        {
+          "id": "cli-session",
+          "name": "Interactive session",
+          "level": "start",
+          "runsOn": "local",
+          "useWhen": "Use for almost everything at first if you like the terminal: one conversation working in your project folder.",
+          "source": "https://antigravity.google/docs/getting-started/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Antigravity CLI. The command is `agy`.",
+            "needs": "Install with the installer script (macOS, Linux, ChromeOS) or the PowerShell or CMD installer (Windows). Sign in with a Google Account, or set a Gemini API key together with the provider setting. On first launch you confirm that you trust the folder.",
+            "reach": "The folder you start `agy` in, and the tools installed on your machine. On personal accounts where the terminal sandbox is available, the CLI starts in `auto` mode: edits inside the workspace and sandboxed commands run without asking, and risky or irreversible actions pause. Otherwise it starts in `default` mode, which asks before each file edit and each command.",
+            "carriesOver": "This is your local configuration: `AGENTS.md`, `.agents/` and `~/.gemini/config/` are read directly and shared with the app. Permission rules are separate: the CLI keeps its own in `~/.gemini/antigravity-cli/settings.json`.",
+            "comesBack": "Edits land in your working folder. In `default` mode each edit is shown as a diff to accept or reject first. `/diff` opens a viewer for the changes made in each turn.",
+            "cost": "With Google Account sign-in, draws on your plan's model quota; `/usage` shows what is left. With a Gemini API key, usage is billed per token and the quota meters do not apply."
+          },
+          "sources": [
+            "https://antigravity.google/docs/install/",
+            "https://antigravity.google/docs/cli/modes/",
+            "https://antigravity.google/docs/permissions/",
+            "https://antigravity.google/docs/customization-discovery/",
+            "https://antigravity.google/docs/plans/"
+          ]
+        },
+        {
+          "id": "subagents",
+          "name": "Subagents",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use for focused side tasks, such as a research sweep or an audit, that can run in the background without filling the main conversation.",
+          "source": "https://antigravity.google/docs/subagents/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Subagents. The built-in ones cover research, browser checks and image tasks; custom subagents are Markdown files with YAML frontmatter.",
+            "needs": "Nothing extra for the built-in ones. Custom subagents are saved in `.agents/agents/` in a workspace, or in `~/.gemini/config/agents/` for every project. The docs list them for the app, the CLI and the full-panel IDE extensions.",
+            "reach": "A subagent inherits its parent's allowed command prefixes, file read and write scopes, and sandbox settings. It can use the parent's workspace, share directory storage, or work in a Git worktree of its own.",
+            "comesBack": "Each subagent starts with a clean context and reports its results to the parent agent. `/agents` in the CLI shows running and finished ones.",
+            "cost": "The plans page says parallel work uses quota faster than a single chat turn, because each worker makes its own model calls."
+          },
+          "sources": ["https://antigravity.google/docs/plans/"]
+        },
+        {
+          "id": "cli-hub",
+          "name": "Web UI from the CLI",
+          "level": "next",
+          "runsOn": "varies",
+          "useWhen": "Use when you want visual diff review in a browser on a machine with no desktop, such as WSL, a container or a remote Linux box.",
+          "source": "https://antigravity.google/docs/cli/hub/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Web UI: `agy --hub`. The docs call it a launch mode of the CLI, not a separate product.",
+            "needs": "Antigravity CLI 1.6.0 or later. Run `agy --hub` in the project folder and open the printed URL, which carries a session token, so keep it private. To reach a remote machine, forward the port with `ssh -L`.",
+            "reach": "The same as a CLI session on the machine where you run it. The server listens only on `localhost`, port 4400 by default, so it is not exposed on your network, and no cloud relay is involved.",
+            "comesBack": "Side-by-side diffs in the browser, with inline review comments and a Commit button."
+          }
+        },
+        {
+          "id": "headless",
+          "name": "Headless mode",
+          "level": "next",
+          "runsOn": "varies",
+          "useWhen": "Use when a script or a CI job should call Antigravity: one prompt in, output out, no chat.",
+          "source": "https://antigravity.google/docs/cli/headless/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Headless mode, also called print mode: `agy -p`.",
+            "needs": "The CLI, already signed in from an interactive session; without that, a run with no terminal exits with an error. For CI, the docs describe a Gemini API key, for which no browser sign-in is needed.",
+            "reach": "The execution mode and permission rules from your settings. Anything that would need an approval is denied, and the run still continues and exits with code 0, with a notice on stderr. Rules under `permissions.allow` grant tools ahead of time.",
+            "carriesOver": "Your cached sign-in and `~/.gemini/antigravity-cli/settings.json`.",
+            "comesBack": "The response on stdout and diagnostics on stderr. `--output-format json` gives one JSON object with the result, and `stream-json` a stream of events. There is no default timeout; `--print-timeout` sets one.",
+            "cost": "With a Gemini API key, usage is billed per token."
+          },
+          "sources": [
+            "https://antigravity.google/docs/install/",
+            "https://antigravity.google/docs/learn/permissions-and-unattended-runs/",
+            "https://antigravity.google/docs/gemini-api/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "name": "IDE extensions",
+      "note": "Antigravity inside the editor you already use.",
+      "options": [
+        {
+          "id": "ide-extensions",
+          "name": "Antigravity in your editor",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use when you are editing and debugging hands-on and want the agent beside your code, with changes shown inline.",
+          "source": "https://antigravity.google/docs/ide/extensions/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Antigravity IDE extensions. VS Code, Visual Studio and Eclipse get a full Antigravity panel. JetBrains IDEs, Android Studio, Zed and Xcode run Antigravity in the editor's own agent panel through the Agent Client Protocol (`agy acp`). Google also ships a standalone editor, Antigravity IDE.",
+            "needs": "Install from your editor's marketplace or agent settings and sign in. The VS Code extension needs VS Code 1.90 or later and a Google Account on any Antigravity plan, the free tier included; it installs the local `agy` service on first launch.",
+            "reach": "Open editor tabs, selections and workspace diagnostics are shared with the agent. The docs list the terminal sandbox for the VS Code and Eclipse extensions and for Antigravity IDE.",
+            "carriesOver": "The same sign-in and the same customization folders as the app and the CLI: `.agents/` and `~/.gemini/config/`.",
+            "comesBack": "Changes appear inline in the editor, each with Accept and Reject controls, and you can attach a comment to a change for the agent."
+          },
+          "sources": [
+            "https://antigravity.google/docs/ide/extensions/vscode/",
+            "https://antigravity.google/docs/learn/choosing-a-surface/",
+            "https://antigravity.google/docs/sandbox/",
+            "https://antigravity.google/docs/overview/"
+          ],
+          "unverified": [
+            "Whether the terminal sandbox applies in the editors that connect through the Agent Client Protocol. The sandbox page does not list them."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-mobile",
+      "name": "Web and mobile",
+      "note": "antigravity.google.com in a browser, or the Antigravity Mobile app.",
+      "options": [
+        {
+          "id": "remote-agents",
+          "name": "Remote Agents",
+          "level": "start",
+          "runsOn": "vendor-cloud",
+          "useWhen": "Use to try Antigravity with nothing installed, or for a task that should keep running while your computer is off.",
+          "source": "https://antigravity.google/docs/remote-agents/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Remote Agents. In the app and on mobile the choice is labelled Remote; in the CLI it is `agy --remote-agent`.",
+            "needs": "A personal Google Account on any plan, Free included. Start a prompt with no project, or create a project and attach resources: GitHub repositories (authorized with OAuth), Google Drive files, or uploaded files. Work accounts need an eligible plan and an administrator to turn the feature on.",
+            "reach": "An isolated environment Google manages, started fresh for each conversation, with your attached repositories cloned into it. A setup script can install packages each time. Network secrets are added by a proxy to outbound requests for hosts you list and are never visible inside the environment. Nothing from your computer is available: no local folders or tools.",
+            "carriesOver": "`AGENTS.md` and `GEMINI.md` in attached repositories, skills committed under `.agents/skills`, and personal skills you upload. MCP servers, plugins and skills installed only on your computer are not available.",
+            "comesBack": "In projects connected to GitHub you inspect diffs, stage, commit and push from the Review pane in the app or on the web. Pull requests go through the GitHub plugin. The same conversation can be continued from the web, the app, the CLI or a phone.",
+            "cost": "Included on every personal plan, with higher limits and more models on Google AI Pro and Ultra. Scheduled cloud automations need Pro, Ultra or an eligible work plan."
+          },
+          "sources": [
+            "https://antigravity.google/docs/getting-started/",
+            "https://antigravity.google/docs/learn/working-remotely/",
+            "https://antigravity.google/docs/plans/"
+          ],
+          "unverified": [
+            "What internet access the cloud environment has by default. The page describes network secrets for outbound requests but does not state a network policy.",
+            "Whether time spent in the cloud environment counts against your plan separately from model quota.",
+            "The size of the cloud environment (CPU, memory, disk) and how long an idle one is kept."
+          ]
+        },
+        {
+          "id": "remote-control",
+          "name": "Remote Control",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use to start, steer and approve work that runs on your own computer from your phone or another browser, when the task needs your local files or tools.",
+          "source": "https://antigravity.google/docs/remote-control/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Remote Control. The docs set it apart from Remote Agents: this one steers your own computer.",
+            "needs": "Turn on Enable Remote Control in the app (Settings, Environments), or run `/remote-control` in a CLI session; `agy remote-control start` keeps an always-on machine reachable. Sign in with the same Google Account on the other device, in the Antigravity Mobile app (Android 14 or later, iOS or iPadOS 26 or later) or at antigravity.google.com. The computer must stay awake and online.",
+            "reach": "Everything comes from the connected computer: its files, unsaved edits and local tools. Sessions use that computer's permission preset. The phone connects over encrypted WebRTC, directly on your local network or through a relay.",
+            "comesBack": "You follow the conversation live, answer approval prompts and review diffs on the other device. From the mobile app, staging, committing and pushing stay in the desktop app or the CLI."
+          },
+          "sources": [
+            "https://antigravity.google/docs/learn/working-remotely/",
+            "https://antigravity.google/docs/review-changes/",
+            "https://antigravity.google/docs/permissions/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "name": "Automation and agent teams",
+      "note": "Antigravity without you at the keyboard, or with several agents at once. Come back to this later.",
+      "options": [
+        {
+          "id": "automations",
+          "name": "Automations",
+          "level": "next",
+          "runsOn": "varies",
+          "useWhen": "Use when a task should repeat on a schedule, such as a daily digest or a weekly check of open pull requests.",
+          "source": "https://antigravity.google/docs/commands/automation/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Automations, formerly Scheduled Tasks, set up with `/automation` or in the Automations tab. `/schedule` is a different thing: a timer that lives only as long as its conversation stays open.",
+            "needs": "The Antigravity App for local automations, which need your computer on, connected and kept awake. Antigravity Web for cloud automations, which need Google AI Pro, Ultra or an eligible work plan. `/automation` is not available in the CLI.",
+            "reach": "Local automations run on your computer inside the app; cloud ones run in your Remote Agents environment. An unattended run denies any action that would normally ask for approval, so a test run records the permissions the task needs.",
+            "comesBack": "New automations start paused in the Automations tab, where you review the schedule, prompt and permissions before turning one on. Each cloud run starts a fresh conversation."
+          },
+          "sources": [
+            "https://antigravity.google/docs/commands/schedule/",
+            "https://antigravity.google/docs/learn/permissions-and-unattended-runs/"
+          ]
+        },
+        {
+          "id": "swarm",
+          "name": "Swarm",
+          "level": "advanced",
+          "runsOn": "varies",
+          "useWhen": "Use when a task divides cleanly across separate files or packages and you want a second agent to test the changes before you see them.",
+          "source": "https://antigravity.google/docs/swarm/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Swarm: `/swarm`. Your conversation becomes the coordinator, which adds named workers and usually a verifier. In preview.",
+            "needs": "Available on all plans in the app and the CLI, and in Remote Agents. On work accounts it depends on the organization's admin settings.",
+            "reach": "It runs wherever the conversation that starts it runs: on your machine, or in a Remote Agents environment.",
+            "comesBack": "Assignments, questions, diff summaries and test results are posted to one shared board. The verifier reads the diffs, runs the tests and reports problems to the worker that wrote the code.",
+            "cost": "Every worker is its own agent, so the docs say a swarm uses quota much faster than a single conversation. A worker that hits a quota limit pauses and does not resume by itself."
+          },
+          "sources": ["https://antigravity.google/docs/plans/"]
+        },
+        {
+          "id": "sdk",
+          "name": "Python SDK",
+          "level": "advanced",
+          "runsOn": "varies",
+          "useWhen": "Use when your own program should call the agent, with approval rules written in code.",
+          "source": "https://antigravity.google/docs/sdk/overview/",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Google Antigravity SDK: the `google-antigravity` Python package. Open source (Apache-2.0) and in alpha.",
+            "needs": "Python 3.10 or later and `pip install google-antigravity`. Authenticate with a Gemini API key in `GEMINI_API_KEY`, with Google Cloud credentials, or run a local model with no key.",
+            "reach": "The agent runs as a local process under your program's control, wherever that program runs. By default file tools are confined to the working directory, shell commands are denied, and other enabled tools are approved; policies in code change that.",
+            "carriesOver": "Your code sets its own instructions, tools, permissions and key. Reusing the shared skills is optional.",
+            "comesBack": "A response object your code reads or streams.",
+            "cost": "With a Gemini API key, usage is billed per token with no seat fee."
+          },
+          "sources": [
+            "https://antigravity.google/docs/sdk/policies/",
+            "https://antigravity.google/docs/learn/choosing-a-surface/",
+            "https://antigravity.google/docs/gemini-api/"
+          ]
+        }
+      ]
+    }
+  ],
+  "safety": {
+    "note": "Ways to limit what Antigravity can change or reach, as the Antigravity docs describe them. None is recommended here over another.",
+    "source": "https://antigravity.google/docs/permissions/",
+    "checked": "2026-12-28",
+    "options": [
+      {
+        "name": "Permission presets",
+        "text": "In the app: Request Review (the default: commands run in the sandbox when available and ask outside it), Auto (commands outside the sandbox are checked automatically, and only risky or irreversible ones ask) and Turbo. The CLI has matching modes: `default`, `auto`, `accept-edits` and `plan`. Auto needs the terminal sandbox and is not offered on every account type.",
+        "source": "https://antigravity.google/docs/permissions/"
+      },
+      {
+        "name": "Allow, Ask and Deny rules",
+        "text": "Rules for file reads and writes, commands, URLs and MCP tools, layered on top of the preset. Deny wins over Ask, and Ask over Allow. The app and the CLI store their rules separately.",
+        "source": "https://antigravity.google/docs/permissions/"
+      },
+      {
+        "name": "Terminal sandbox",
+        "text": "Built in and on by default. The operating system enforces it: namespaces on Linux, `sandbox-exec` on macOS, AppContainer on Windows 11 24H2 or later. Commands can write to project folders, temporary folders and build caches. Files such as `~/.ssh` and `.env`, and network domains you have not approved, are blocked.",
+        "source": "https://antigravity.google/docs/sandbox/"
+      },
+      {
+        "name": "Turbo",
+        "text": "Turbo, or `--dangerously-skip-permissions` in the CLI, turns the sandbox off and skips most approval prompts. Explicit Deny rules and browser file uploads still ask. The docs keep it for trusted, isolated spaces.",
+        "source": "https://antigravity.google/docs/learn/permissions-and-unattended-runs/"
+      },
+      {
+        "name": "Workspace trust",
+        "text": "In the app, a project runs in Restricted Mode until you trust every folder in it. Restricted Mode skips what a repository could execute, such as its MCP servers, hooks, custom agents and workflow scripts, while rules and skills still load. The CLI has its own trust prompt at startup.",
+        "source": "https://antigravity.google/docs/workspace-trust/"
+      },
+      {
+        "name": "Hooks",
+        "text": "Shell scripts in `.agents/hooks.json` or `~/.gemini/config/hooks.json` that run before or after a tool call. Unlike instructions in a prompt they run every time, and can block a command.",
+        "source": "https://antigravity.google/docs/learn/verification-and-guardrails/"
+      },
+      {
+        "name": "New worktree",
+        "text": "The agent edits a separate Git worktree instead of your working folder. The worktree is still on your machine.",
+        "source": "https://antigravity.google/docs/projects/"
+      },
+      {
+        "name": "SSH host",
+        "text": "Commands and file changes happen on a remote Linux machine you manage instead of your computer. The sandbox and permissions run on that host.",
+        "source": "https://antigravity.google/docs/ssh/"
+      },
+      {
+        "name": "Remote Agents",
+        "text": "Commands and file edits run in an environment Google manages instead of on your machine. Its permissions are set separately from your computer's and default to Turbo; Request Review is the other choice, and Auto is not available there yet.",
+        "source": "https://antigravity.google/docs/remote-agents/"
+      }
+    ]
+  }
+}
