@@ -1,0 +1,439 @@
+{
+  "id": "codex",
+  "name": "OpenAI Codex",
+  "vendor": "OpenAI",
+  "vendorCloud": "OpenAI's cloud",
+  "docs": "https://learn.chatgpt.com/docs",
+  "checked": "2026-12-28",
+  "summary": "OpenAI's coding agent. It runs in a terminal, an IDE extension, the ChatGPT desktop app, a browser and the ChatGPT phone app.",
+  "notes": [
+    "Where an option has no line for a field, the page it was checked against did not state one.",
+    "OpenAI moved the Codex documentation from developers.openai.com/codex to learn.chatgpt.com/docs, where it now sits beside the ChatGPT documentation. Older links redirect.",
+    "The docs describe two cloud experiences. This guide follows the current Codex Cloud. Codex Cloud (Legacy) still backs code review on GitHub and the Linear integration, and OpenAI says it plans to deprecate it.",
+    "Which features you see can depend on rollout, app version and workspace settings, which the docs say on several pages."
+  ],
+  "startingPoints": [
+    {
+      "situation": "My code is on my computer",
+      "option": "app-local",
+      "why": "You review changes in a diff pane, comment on lines, and commit from the app. Commands run inside a sandbox by default."
+    },
+    {
+      "situation": "My code is on GitHub and I want no setup",
+      "option": "web-cloud",
+      "why": "Runs in a workspace OpenAI hosts and keeps going while your computer is asleep. If the default environment is offered, you can even start without a repository."
+    },
+    {
+      "situation": "I already work in a terminal",
+      "option": "cli-session",
+      "why": "One loop in your project folder: Codex reads files, edits them and runs the tools already installed on your machine."
+    },
+    {
+      "situation": "My code is on a server I manage",
+      "option": "app-ssh",
+      "why": "The desktop app opens a project on an SSH host and runs chats against that machine's files and shell. Codex has to be installed there first."
+    }
+  ],
+  "habits": [
+    {
+      "title": "Make a git checkpoint before and after each task.",
+      "text": "The Codex docs give this advice on the CLI and IDE pages, so that you can revert what a task changed.",
+      "source": "https://learn.chatgpt.com/docs/codex/cli"
+    },
+    {
+      "title": "Ask for a plan first.",
+      "text": "In Plan mode Codex gathers context and asks clarifying questions before it implements anything. Switch with `/plan` or `Shift+Tab`.",
+      "source": "https://learn.chatgpt.com/guides/best-practices"
+    },
+    {
+      "title": "Know who approves actions.",
+      "text": "In the desktop app the default is Approve for me, where a separate AI reviewer checks requests instead of you. Choose Ask for approval to review them yourself. The docs advise people new to coding agents to keep the default sandbox and loosen it only for trusted repositories.",
+      "source": "https://learn.chatgpt.com/docs/permission-modes"
+    },
+    {
+      "title": "Write down project rules.",
+      "text": "An `AGENTS.md` file in the repository is read before any work: how to build, how to test, what to avoid. `/init` in the CLI drafts one.",
+      "source": "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
+    }
+  ],
+  "groups": [
+    {
+      "id": "terminal",
+      "name": "Codex CLI",
+      "note": "Runs wherever you launch it.",
+      "options": [
+        {
+          "id": "cli-session",
+          "name": "Interactive session",
+          "level": "start",
+          "runsOn": "local",
+          "useWhen": "Use for almost everything at first if you like the terminal: one conversation working in your project folder.",
+          "source": "https://learn.chatgpt.com/docs/codex/cli",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Codex CLI. The command is `codex`.",
+            "needs": "Install with the standalone installer (macOS, Linux, Windows), npm (`@openai/codex`) or Homebrew. Sign in with ChatGPT, or with an API key. The pricing page lists the CLI for Plus, Pro, Business, Enterprise and Edu plans and for API keys. On Linux and WSL2 the sandbox needs `bubblewrap`.",
+            "reach": "Your local repository and the tools installed on your machine. By default an OS-enforced sandbox limits writes to the active workspace and keeps network access off. Codex asks for approval to edit files outside the workspace or to run commands that need the network.",
+            "carriesOver": "This is your local configuration: `~/.codex/config.toml`, a repository's `.codex/config.toml` and `AGENTS.md` files are read directly.",
+            "comesBack": "Edits land in your working folder, and commands and diffs appear in the session as they happen. `/review` reviews your changes without modifying the working tree.",
+            "cost": "With ChatGPT sign-in, local messages draw on your plan's usage allowance, which is shared with cloud chats. With an API key, usage is billed at standard API rates instead."
+          },
+          "sources": [
+            "https://learn.chatgpt.com/docs/auth",
+            "https://learn.chatgpt.com/docs/pricing",
+            "https://learn.chatgpt.com/docs/agent-approvals-security",
+            "https://learn.chatgpt.com/docs/sandboxing"
+          ]
+        },
+        {
+          "id": "subagents",
+          "name": "Subagents",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use for work that splits into independent, read-heavy parts, such as exploring a codebase or triaging tests. Helpers work in parallel and return summaries, so the main chat stays short.",
+          "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Subagents, or subagent workflows. Each one works in an agent thread.",
+            "needs": "Nothing extra: current releases enable them by default in the CLI, the IDE extension and the desktop app. You ask for them directly, or `AGENTS.md` or a skill requests delegation. Custom agents are TOML files in `~/.codex/agents/` or `.codex/agents/`.",
+            "reach": "Subagents inherit the parent session's sandbox and approval settings. The docs advise care with parallel agents that write code, because their edits can conflict.",
+            "comesBack": "The main thread collects the results into its response. `/subagents` in the CLI switches between agent threads while they run.",
+            "cost": "More tokens than a comparable single-agent run, because each subagent does its own model and tool work."
+          }
+        },
+        {
+          "id": "cli-worktree",
+          "name": "Session in a worktree",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use when a task should not touch the files you are working on. Codex makes a separate checkout of the same repository and works there.",
+          "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "A managed Git worktree, started with `/worktree` in a session or `--worktree` on `codex exec`.",
+            "needs": "A local Git repository.",
+            "comesBack": "The chat continues in the new worktree. Browse worktrees lists existing ones and the chats that own them."
+          }
+        },
+        {
+          "id": "codex-exec",
+          "name": "Non-interactive mode",
+          "level": "next",
+          "runsOn": "varies",
+          "useWhen": "Use when a script or a CI job should call Codex: one prompt in, output out, no chat.",
+          "source": "https://learn.chatgpt.com/docs/non-interactive-mode",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Non-interactive mode: `codex exec`.",
+            "needs": "The CLI. It reuses the saved CLI sign-in by default. For automation the docs describe API key authentication, with `CODEX_API_KEY` set only for the Codex command itself.",
+            "reach": "A read-only sandbox by default. `--sandbox workspace-write` allows edits. The docs keep `--sandbox danger-full-access` for controlled environments such as an isolated CI runner or container.",
+            "carriesOver": "Project configuration and project-defined MCP servers load only for projects you have marked as trusted.",
+            "comesBack": "Progress on stderr and the final message on stdout. `--json` gives a stream of events, and `--output-schema` a final response that follows a JSON Schema.",
+            "cost": "With an API key, usage is billed at standard API rates."
+          },
+          "sources": ["https://learn.chatgpt.com/docs/auth"]
+        }
+      ]
+    },
+    {
+      "id": "desktop",
+      "name": "ChatGPT desktop app, Codex",
+      "note": "You choose where each chat runs when you start it.",
+      "options": [
+        {
+          "id": "app-local",
+          "name": "Chat: local",
+          "level": "start",
+          "runsOn": "local",
+          "useWhen": "Use when the code is on this computer and you want to review changes visually, without a terminal.",
+          "source": "https://learn.chatgpt.com/docs/environments/modes",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "A Codex chat with Local selected (Work in, then This computer), in the ChatGPT desktop app.",
+            "needs": "The ChatGPT desktop app for macOS or Windows; the Linux app is in preview for Ubuntu, Debian, Fedora and Arch. Sign in, then choose Codex in the sidebar. The pricing page lists local chats in the app for Plus, Pro, Business, Enterprise and Edu plans and for API keys, and for Free and Go with one model, subject to rollout.",
+            "reach": "Works directly in your current project directory. Commands run inside the same kind of sandbox as in the CLI.",
+            "carriesOver": "The CLI, the IDE extension and the desktop app share the same configuration layers: `config.toml` and `AGENTS.md`.",
+            "comesBack": "A diff pane shows the changes in the current checkout. You can comment on lines for Codex to address, stage or revert chunks and files, commit, push a branch and create a pull request from the app.",
+            "cost": "Draws on your plan's usage allowance. On ChatGPT plans, eligible Auto-review checks made under Approve for me are excluded from Codex usage limits."
+          },
+          "sources": [
+            "https://learn.chatgpt.com/docs/app",
+            "https://learn.chatgpt.com/docs/environments/local-environment",
+            "https://learn.chatgpt.com/docs/pricing",
+            "https://learn.chatgpt.com/docs/sandboxing/auto-review"
+          ]
+        },
+        {
+          "id": "app-cloud",
+          "name": "Chat: cloud",
+          "level": "start",
+          "runsOn": "vendor-cloud",
+          "useWhen": "Use when the task should keep running while your computer is asleep, or needs nothing from your machine.",
+          "source": "https://learn.chatgpt.com/docs/environments/cloud-environments",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Codex Cloud: a cloud task, started with Work in, then Cloud, and an environment.",
+            "needs": "ChatGPT sign-in on a Plus, Pro, Business, Enterprise or Edu plan; it is not available with an API key. If the default environment is offered you can start without a repository. For your own code, connect GitHub; GitLab.com repositories need a reusable environment. Self-hosted GitHub Enterprise Server isn't supported.",
+            "reach": "Each task has its own workspace in a virtual machine OpenAI hosts (2 vCPUs and 8 GiB of memory on Plus). Internet access is set per environment: unrestricted, or limited to package manager domains and hosts you add. Your computer's local files, running processes, browser sign-ins and VPN access aren't transferred.",
+            "carriesOver": "Skills stored in the repository are available. Personal skills on your computer aren't synced to cloud environments.",
+            "comesBack": "You inspect changed files and test results in the task, ask for follow-up changes, then commit or open a pull request. The same task can be reopened on the web, on mobile or in the desktop app.",
+            "cost": "Cloud chats share your plan's usage allowance with local messages, and the pricing page says cloud tasks may use more of it. A task's saved state is recoverable for up to seven days after your last turn."
+          },
+          "sources": [
+            "https://learn.chatgpt.com/docs/cloud",
+            "https://learn.chatgpt.com/docs/environments/modes",
+            "https://learn.chatgpt.com/docs/pricing"
+          ],
+          "unverified": [
+            "Whether the current Codex Cloud reads a repository's `AGENTS.md` and `.codex/config.toml`. Only the legacy cloud page says the agent uses `AGENTS.md`.",
+            "What internet access the default environment starts with. The legacy page says the agent's internet access is off by default; the current page doesn't state a default."
+          ]
+        },
+        {
+          "id": "app-worktree",
+          "name": "Chat: worktree",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use to run several chats on the same repository at once, or to keep Codex's changes apart from your unfinished local work.",
+          "source": "https://learn.chatgpt.com/docs/environments/git-worktrees",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Worktree. Your own checkout is called Local, and moving a chat between the two is called Handoff.",
+            "needs": "A project inside a Git repository. A local environment can run a setup script, such as installing dependencies, each time a worktree is created.",
+            "reach": "A second checkout of the repository on your computer, under `$CODEX_HOME/worktrees`. Files that Git ignores aren't copied unless a `.worktreeinclude` file lists them.",
+            "comesBack": "Codex works without a branch (detached HEAD). Create branch here lets you commit, push and open a pull request from the worktree; Hand off moves the chat and its code to your local checkout. By default Codex keeps your 15 most recent managed worktrees and saves a snapshot before deleting one."
+          },
+          "sources": ["https://learn.chatgpt.com/docs/environments/local-environment"]
+        },
+        {
+          "id": "app-ssh",
+          "name": "Project on an SSH host",
+          "level": "next",
+          "runsOn": "own-server",
+          "useWhen": "Use when the project already lives on a remote machine you manage, or needs that machine's compute or private network.",
+          "source": "https://learn.chatgpt.com/docs/remote-connections",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "A remote project on an SSH host. The docs call a persistent remote Linux host a dev box.",
+            "needs": "A host alias in `~/.ssh/config` that you can reach with `ssh`, and Codex installed and signed in on the remote host, with `codex` on its `PATH`. Then add the host under Settings, Connections.",
+            "reach": "Chats run commands, read files and write changes on the remote host. Codex's app server and tools run there; the model is still called over the network.",
+            "comesBack": "You work in the desktop app as with a local project. Handoff can move a chat and its Git state between your computer and a connected host."
+          },
+          "sources": ["https://learn.chatgpt.com/docs/environments/dev-box"]
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "name": "IDE extension",
+      "note": "Codex inside the editor you already use.",
+      "options": [
+        {
+          "id": "ide-extension",
+          "name": "Codex IDE extension",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use when you want to stay in your editor, with the files and selections you have open as the starting context.",
+          "source": "https://learn.chatgpt.com/docs/codex/ide",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "The Codex IDE extension for VS Code, Cursor and Windsurf. Xcode and JetBrains IDEs provide their own Codex integrations.",
+            "needs": "Install the extension and sign in. The pricing page lists it for Plus, Pro, Business, Enterprise and Edu plans and for API keys.",
+            "reach": "Open files and selections are added to the prompt. Commands run inside the same kind of sandbox as in the CLI.",
+            "carriesOver": "The CLI, the IDE extension and the desktop app share the same configuration layers: `config.toml` and `AGENTS.md`.",
+            "comesBack": "A summary and a diff beside your code; you keep the edits you want."
+          },
+          "sources": [
+            "https://learn.chatgpt.com/docs/pricing",
+            "https://learn.chatgpt.com/docs/sandboxing"
+          ],
+          "unverified": [
+            "How handing a longer task to Codex Cloud from the editor works. The IDE page mentions it and links to a section that the Codex Cloud page no longer has.",
+            "What the Xcode and JetBrains integrations need; they are documented by Apple and JetBrains, not on this page."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-mobile",
+      "name": "Web and mobile",
+      "note": "chatgpt.com in a browser, or Codex in the ChatGPT mobile app.",
+      "options": [
+        {
+          "id": "web-cloud",
+          "name": "Cloud task",
+          "level": "start",
+          "runsOn": "vendor-cloud",
+          "useWhen": "Use to try Codex with nothing installed, or to start a task away from your desk.",
+          "source": "https://learn.chatgpt.com/docs/cloud",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Codex Cloud task. On the web choose Work in, then Cloud; on mobile open Codex.",
+            "needs": "ChatGPT sign-in on a Plus, Pro, Business, Enterprise or Edu plan. Pick the default environment if it is offered, or a published one. New environments are created on the web or in the desktop app, not on mobile.",
+            "reach": "The same as a cloud chat in the desktop app: a workspace of its own in a virtual machine OpenAI hosts, with internet access set per environment. Nothing from your computer is transferred.",
+            "carriesOver": "Skills stored in the repository. Personal skills on your computer aren't synced.",
+            "comesBack": "Changed files and test results to review in the task, then a commit or a pull request.",
+            "cost": "Shares your plan's usage allowance with local messages."
+          },
+          "sources": [
+            "https://learn.chatgpt.com/docs/environments/cloud-environments",
+            "https://learn.chatgpt.com/docs/pricing"
+          ]
+        },
+        {
+          "id": "mobile-remote",
+          "name": "Phone to a connected computer",
+          "level": "next",
+          "runsOn": "local",
+          "useWhen": "Use to start, steer and approve work that runs on your own computer from your phone, when the task needs your local files or tools.",
+          "source": "https://learn.chatgpt.com/docs/mobile",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Codex on mobile, through Remote connections. Some app versions label it Remote, and the admin setting is called Remote Control.",
+            "needs": "The ChatGPT desktop app on a Mac or Windows PC that is awake, online and signed in to the same account, paired with the phone by a QR code from Settings, Connections. In a ChatGPT workspace an admin may need to enable Remote Control access. Availability depends on rollout.",
+            "reach": "Everything comes from the connected computer: its files, shell, credentials, plugins, MCP servers and local tools. Its sandbox settings and approvals still apply.",
+            "comesBack": "You follow progress, approve commands, and review diffs and test results on the phone."
+          },
+          "sources": ["https://learn.chatgpt.com/docs/remote-connections"]
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "name": "Automation and integrations",
+      "note": "Codex without you at the keyboard. Come back to this later.",
+      "options": [
+        {
+          "id": "scheduled-tasks",
+          "name": "Scheduled tasks",
+          "level": "next",
+          "runsOn": "varies",
+          "useWhen": "Use when a task should repeat on a schedule, such as a report on recent changes to a codebase.",
+          "source": "https://learn.chatgpt.com/docs/automations",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Scheduled tasks.",
+            "needs": "Created in the ChatGPT desktop app or on the web; the CLI and the IDE extension have no interface for them. A task that uses local files needs the computer on and the desktop app running.",
+            "reach": "In the desktop app: your local project, or a new worktree so the task's changes stay apart from unfinished work. On the web: uploaded files and connected tools, not a folder on your computer. On the web and mobile, eligible plans can also start a task from a Gmail, Slack or GitHub event.",
+            "comesBack": "Runs are listed under Scheduled, where you review status and recent results."
+          }
+        },
+        {
+          "id": "github-review",
+          "name": "Code review on GitHub",
+          "level": "next",
+          "runsOn": "vendor-cloud",
+          "useWhen": "Use when you want a review pass on pull requests without running anything yourself.",
+          "source": "https://learn.chatgpt.com/docs/third-party/github",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Codex code review: `@codex review` in a pull request comment, or Automatic review.",
+            "needs": "A GitHub repository connected to Codex, with code review turned on for it in Codex settings. The pricing page lists it for Plus, Pro, Business, Enterprise and Edu plans, not for API keys. Reviews of GitLab merge requests are in preview.",
+            "reach": "The pull request's diff, and the repository's `AGENTS.md` files, whose Code Review Rules sections it follows.",
+            "comesBack": "A standard GitHub review on the pull request that flags only P0 and P1 issues.",
+            "cost": "The pricing page counts reviews run through GitHub as Code Review usage. Reviews run locally count toward your general usage limits."
+          },
+          "sources": [
+            "https://learn.chatgpt.com/docs/code-review",
+            "https://learn.chatgpt.com/docs/pricing"
+          ],
+          "unverified": [
+            "What the Code Review usage limits are."
+          ]
+        },
+        {
+          "id": "slack-linear",
+          "name": "Slack and Linear",
+          "level": "advanced",
+          "runsOn": "vendor-cloud",
+          "useWhen": "Use when coding tasks should start where the team already talks: a Slack thread or a Linear issue.",
+          "source": "https://learn.chatgpt.com/docs/third-party/slack",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "`@ChatGPT` in Slack with Cloud delegation, and Codex for Linear (`@Codex` in a comment, or assigning an issue to Codex).",
+            "needs": "Slack: a ChatGPT workspace owner or admin sets up the app and enables Cloud delegation, and a published environment is shared with the workspace. Linear: a paid plan, GitHub connected, an environment for the repository, and Codex for Linear installed.",
+            "reach": "A separate Codex Cloud task, run with your account in the environment that was chosen.",
+            "comesBack": "Slack: the result returns to the thread. Linear: progress on the issue, then a summary and a link to the chat, where you can create a pull request."
+          },
+          "sources": ["https://learn.chatgpt.com/docs/third-party/linear"]
+        },
+        {
+          "id": "github-action",
+          "name": "GitHub Action",
+          "level": "advanced",
+          "runsOn": "varies",
+          "useWhen": "Use when Codex should run inside the build pipeline: reviewing pull requests, gating changes, or running a repeatable task from a workflow file.",
+          "source": "https://learn.chatgpt.com/docs/github-action",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Codex GitHub Action, `openai/codex-action@v1`. It installs the CLI and runs `codex exec`.",
+            "needs": "An OpenAI API key stored as a GitHub secret, and a Linux or macOS runner. On Windows runners the docs say to set `safety-strategy: unsafe`.",
+            "reach": "The checked-out repository on the CI runner. The docs say Codex has broad access on GitHub-hosted runners unless you restrict it; `safety-strategy` defaults to `drop-sudo`, and `sandbox` sets the sandbox mode.",
+            "comesBack": "The final Codex message as a step output or a file. Your workflow decides what to do with it, such as posting a comment on the pull request.",
+            "cost": "API key usage, billed at API pricing."
+          },
+          "sources": ["https://learn.chatgpt.com/docs/pricing"]
+        },
+        {
+          "id": "codex-sdk",
+          "name": "Codex SDK",
+          "level": "advanced",
+          "runsOn": "varies",
+          "useWhen": "Use when you are building Codex into your own tool, agent or pipeline, in TypeScript or Python.",
+          "source": "https://learn.chatgpt.com/docs/codex-sdk",
+          "checked": "2026-12-28",
+          "details": {
+            "vendorTerm": "Codex SDK: `@openai/codex-sdk` for TypeScript and `openai-codex` for Python.",
+            "needs": "Node.js 18 or later, used server-side, or Python 3.10 or later.",
+            "reach": "Starts, continues and resumes local Codex threads from your own program, with the sandbox mode you set."
+          },
+          "unverified": [
+            "How the SDK signs in. The pricing page lists the SDK for both ChatGPT plans and API keys, but the SDK page was not read for authentication steps."
+          ]
+        }
+      ]
+    }
+  ],
+  "safety": {
+    "note": "Ways to limit what Codex can change or reach, as the Codex docs describe them. None is recommended here over another.",
+    "source": "https://learn.chatgpt.com/docs/agent-approvals-security",
+    "checked": "2026-12-28",
+    "options": [
+      {
+        "name": "Approval settings",
+        "text": "Decide when Codex pauses before an action and who reviews the request: you (Ask for approval) or a separate AI reviewer (Approve for me, also called Auto-review). The docs say the reviewer can make mistakes. With the standard settings both use the same sandbox.",
+        "source": "https://learn.chatgpt.com/docs/permission-modes"
+      },
+      {
+        "name": "Sandbox",
+        "text": "Built in and applied by default to local work in the CLI, the IDE extension and the desktop app, including the commands Codex starts. The operating system enforces it: Seatbelt on macOS, `bubblewrap` on Linux and WSL2, a native sandbox on Windows. The modes are `read-only`, `workspace-write` (the default: writes limited to the workspace, network off) and `danger-full-access`.",
+        "source": "https://learn.chatgpt.com/docs/sandboxing"
+      },
+      {
+        "name": "Full access",
+        "text": "Full access means the `danger-full-access` sandbox mode with approvals set to never: Codex runs without the filesystem and network boundaries and doesn't stop to ask.",
+        "source": "https://learn.chatgpt.com/docs/sandboxing"
+      },
+      {
+        "name": "Permission profiles",
+        "text": "Named policies that combine filesystem rules with network rules for local commands. Beta. A profile's domain rules restrict network access only while the network proxy is turned on. They can't be combined with the older sandbox settings.",
+        "source": "https://learn.chatgpt.com/docs/permissions"
+      },
+      {
+        "name": "Rules",
+        "text": "`.rules` files that control which commands Codex may run outside the sandbox, for example to prompt before a given command. Experimental.",
+        "source": "https://learn.chatgpt.com/docs/agent-configuration/rules"
+      },
+      {
+        "name": "SSH host",
+        "text": "Commands and file changes happen on a remote machine you manage instead of your computer. The docs ask for the same care as for normal SSH access: trusted keys, least-privilege accounts and no unauthenticated public listeners.",
+        "source": "https://learn.chatgpt.com/docs/remote-connections"
+      },
+      {
+        "name": "Codex Cloud",
+        "text": "Commands and file edits run in a virtual machine OpenAI hosts instead of on your machine, with internet access set per environment. See the cloud entries above.",
+        "source": "https://learn.chatgpt.com/docs/environments/cloud-environments"
+      }
+    ]
+  }
+}
