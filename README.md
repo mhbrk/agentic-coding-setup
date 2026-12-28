@@ -53,7 +53,7 @@ Each tool has one file in `site/data/`. Every option carries the same shared fie
 | `source` | The official documentation page the entry came from |
 | `checked` | The date it was checked, `YYYY-MM-DD` |
 
-`runsOn` answers one question only: does the code leave your machine. It says nothing about how a vendor's cloud works. `level` must never be compared across tools.
+`runsOn` answers one question only: where the agent runs commands and edits files. It says nothing about how a vendor's cloud works, and it is not about what is sent to the model: every option sends the code it reads to the vendor's model. `level` must never be compared across tools.
 
 Each option also has tool-specific fields under `details`, written in that vendor's own terms and shown under the option on the tool's page:
 

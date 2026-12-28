@@ -11,7 +11,8 @@
     advanced: { label: 'advanced', cls: 'lv-adv', rank: 2 }
   };
 
-  // "Runs on" answers one question only: does my code leave my machine?
+  // "Runs on" answers one question only: where the agent runs commands and edits files.
+  // It is not about what is sent to the model: every option sends the code it reads to the vendor's model.
   var RUNS_ON = {
     'local': { cls: 'own', label: function () { return 'your machine'; } },
     'vendor-cloud': { cls: 'cloud', label: function (tool) { return tool.vendorCloud; } },
@@ -31,6 +32,8 @@
 
   var LEVEL_NOTE = 'The levels are a suggested learning order inside one tool, not an official ranking. ' +
     'Don\u2019t compare them across tools: what is advanced in one may be the default in another.';
+
+  var MODEL_NOTE = 'Running on your machine does not keep your code on it: with every option, the code the agent reads is sent to the vendor\u2019s model.';
 
   var DISCLAIMER = 'This guide is independent and is not affiliated with Anthropic, OpenAI or Google. ' +
     'Product names belong to their owners.';
@@ -143,8 +146,8 @@
   /* ---------- home page ---------- */
 
   var QUESTIONS = [
-    { runsOn: 'local', q: 'My code should stay on my computer', a: 'Runs on your machine' },
-    { runsOn: 'vendor-cloud', q: 'My code can go to the vendor\u2019s servers', a: 'Runs in the vendor\u2019s cloud' },
+    { runsOn: 'local', q: 'Commands and edits should happen on my computer', a: 'Runs on your machine' },
+    { runsOn: 'vendor-cloud', q: 'A copy of my repository can run on the vendor\u2019s servers', a: 'Runs in the vendor\u2019s cloud' },
     { runsOn: 'own-server', q: 'My code is on a server I manage', a: 'Runs on your own server' }
   ];
 
@@ -174,7 +177,7 @@
     ]));
 
     app.appendChild(el('h2', { text: '1. Where should the code run?' }));
-    app.appendChild(el('p', { class: 'sub', text: 'This answers one question: does your code leave your machine. Under each answer are the options every tool suggests trying first.' }));
+    app.appendChild(el('p', { class: 'sub', text: 'This answers one question: where the agent runs commands and edits files. Under each answer are the options every tool suggests trying first.' }));
     app.appendChild(el('div', { class: 'starts' }, QUESTIONS.map(function (question) {
       var items = [];
       tools.forEach(function (tool) {
@@ -194,6 +197,7 @@
     })));
     app.appendChild(el('div', { class: 'note', style: 'margin-top:10px' }, [
       el('p', { text: 'A vendor\u2019s cloud means that vendor\u2019s own service. Two vendors\u2019 clouds do not work the same way: each tool\u2019s page says what its cloud can reach and how the work comes back.' }),
+      el('p', { text: MODEL_NOTE }),
       el('p', { text: LEVEL_NOTE })
     ]));
 
@@ -293,7 +297,7 @@
       Object.keys(LEVELS).map(levelTag).concat(used.map(function (runsOn) { return runsOnTag(tool, runsOn); }))));
     app.appendChild(el('div', { class: 'note' }, [
       el('p', { text: LEVEL_NOTE }),
-      el('p', { text: 'The coloured tag says only whether your code leaves your machine.' })
+      el('p', { text: 'The coloured tag says only where the agent runs commands and edits files. ' + MODEL_NOTE })
     ]));
 
     var tree = el('div', { class: 'tree' });
